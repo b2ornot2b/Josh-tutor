@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+
+# Environment Variables
+.env
+.env.local
+.env.*
+
+# Data (PDFs and Vector DB are user-generated and large)
+backend/data/pdfs/*
+backend/data/chroma_db/*
+!backend/data/pdfs/.gitkeep
+!backend/data/chroma_db/.gitkeep
+
+# Node
+node_modules/
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
