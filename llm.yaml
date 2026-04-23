@@ -1,0 +1,27 @@
+# llm.yaml — access to the local omlx model server on b2studio.
+# This project uses the gemma model via omlx's OpenAI-compatible API.
+
+# ---- Primary endpoint (HTTPS over Tailscale, reachable from any tailnet device) ----
+endpoint: https://b2studio.tail2e8f81.ts.net:8001/v1
+api_key: "123qwe123"
+
+# Default model
+model: gemma-4-31b-it-8bit
+
+# ---- Alternate endpoints for other network contexts ----
+# Use these if the default HTTPS endpoint isn't reachable from where your code runs.
+endpoints:
+  tailnet_https: https://b2studio.tail2e8f81.ts.net:8001/v1  # any tailnet device
+  b2studio_local: http://127.0.0.1:8000/v1                    # running ON b2studio
+  apple_container: http://192.168.64.1:8000/v1                # inside a claude-sandbox container on b2studio
+
+# ---- Other models the same server exposes ----
+alternate_models:
+  - Qwen3.5-27B-Claude-4.6-Opus-Distilled-MLX-4bit
+
+# ---- Capabilities notes ----
+# - OpenAI-compatible endpoints: /chat/completions, /completions, /models
+# - Streaming is supported (set `stream: true` in request body)
+# - The server is tailnet-only: no public internet exposure. The api_key here
+#   is local-gate, not a secret in the traditional sense — but still don't commit
+#   it to public repos.
