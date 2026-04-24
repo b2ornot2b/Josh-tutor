@@ -30,19 +30,45 @@ export default function ChapterMap() {
   }, [subject, chapter]);
 
   const chapterTitle = statuses?.[0]?.chapter_title;
+  const pdfUrl =
+    subject && chapter
+      ? `/api/pdf/file?subject=${subject}&book=${subject}&chapter=${chapter}`
+      : null;
 
   return (
     <AppShell>
       <div className="flex flex-col gap-6 max-w-3xl">
         <nav className="text-sm text-muted">
           <Link to="/" className="hover:text-ink">← Home</Link>
+          {subject && (
+            <>
+              <span className="mx-2">·</span>
+              <Link to={`/subject/${subject}`} className="hover:text-ink">
+                {subject[0].toUpperCase() + subject.slice(1)}
+              </Link>
+            </>
+          )}
         </nav>
 
-        <header className="flex flex-col gap-1">
-          <h1 className="font-semibold tracking-tight">
-            {subject ? subject[0].toUpperCase() + subject.slice(1) : "All concepts"}
-            {chapter && ` · Chapter ${chapter}`}
-          </h1>
+        <header className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3 flex-wrap">
+            <h1 className="font-semibold tracking-tight">
+              {subject ? subject[0].toUpperCase() + subject.slice(1) : "All concepts"}
+              {chapter && ` · Chapter ${chapter}`}
+            </h1>
+            {pdfUrl && (
+              <a
+                href={pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+                title="Open the original NCERT PDF in a new tab"
+              >
+                <span aria-hidden>📄</span>
+                view PDF
+              </a>
+            )}
+          </div>
           {chapterTitle && (
             <p className="text-muted">{chapterTitle}</p>
           )}

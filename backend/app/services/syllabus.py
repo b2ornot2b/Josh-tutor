@@ -55,6 +55,7 @@ class ChapterNode:
     concept_count: int
     mastered_count: int
     in_progress_count: int
+    pdf_url: str | None = None
     concepts: list[ConceptLite] = field(default_factory=list)
 
     @property
@@ -152,14 +153,27 @@ async def build_subject(
             in_progress = sum(
                 1 for c in concept_lites if not c.mastered and c.attempts > 0
             )
+            # Prefer a decomposer-sourced title; else heuristic from the PDF.
+            decomposed_title = next(
+                (c.chapter_title for c in concepts_here if getattr(c, "chapter_title", None)),
+                None,
+            )
+            pdf_title = pdf_parser.extract_chapter_title(str(pdf.path))
+            ch_title = decomposed_title or pdf_title
+            pdf_url = (
+                f"/api/pdf/file?subject={subject_slug}"
+                f"&book={book_slug}"
+                + (f"&chapter={pdf.chapter}" if pdf.chapter is not None else "")
+            )
             ch_node = ChapterNode(
                 num=pdf.chapter,
-                title=None,          # fetched NCERT PDFs don't expose titles
+                title=ch_title,
                 book=book_slug,
                 book_title=book_node.title,
                 concept_count=len(concept_lites),
                 mastered_count=mastered,
                 in_progress_count=in_progress,
+                pdf_url=pdf_url,
                 concepts=concept_lites,
             )
             book_node.chapters.append(ch_node)

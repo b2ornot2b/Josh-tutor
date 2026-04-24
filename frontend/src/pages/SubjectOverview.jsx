@@ -11,16 +11,16 @@ function ChapterCard({ chapter, book }) {
     ? Math.round((chapter.mastered_count / chapter.concept_count) * 100)
     : null;
   return (
-    <Link
-      to={`/subject/${book}/ch/${chapter.num}`}
-      className="rounded-default bg-surface shadow-card p-4 flex flex-col gap-2 hover:shadow-md transition-shadow"
-    >
+    <div className="rounded-default bg-surface shadow-card p-4 flex flex-col gap-2 hover:shadow-md transition-shadow">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-medium">
-          Chapter {chapter.num}
+        <Link
+          to={`/subject/${book}/ch/${chapter.num}`}
+          className="font-medium hover:text-accent flex-1 min-w-0"
+        >
+          <span className="text-muted">Chapter {chapter.num}</span>
           {chapter.title ? ` · ${chapter.title}` : ""}
-        </h3>
-        <span className="text-xs text-muted">
+        </Link>
+        <span className="text-xs text-muted shrink-0">
           {chapter.concept_count
             ? `${chapter.mastered_count}/${chapter.concept_count}`
             : "not yet decomposed"}
@@ -32,7 +32,27 @@ function ChapterCard({ chapter, book }) {
           style={{ width: `${pct ?? 0}%` }}
         />
       </div>
-    </Link>
+      <div className="flex items-center justify-between text-xs text-muted pt-1">
+        <Link
+          to={`/subject/${book}/ch/${chapter.num}`}
+          className="hover:text-ink"
+        >
+          {chapter.concept_count ? "open chapter map" : "open chapter"} →
+        </Link>
+        {chapter.pdf_url && (
+          <a
+            href={chapter.pdf_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 hover:text-ink"
+            title="Open the original NCERT PDF in a new tab"
+          >
+            <span aria-hidden>📄</span>
+            view PDF
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 

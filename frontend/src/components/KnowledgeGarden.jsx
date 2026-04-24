@@ -61,15 +61,27 @@ function ChapterRow({ chapter, book, dense = false }) {
   const placeholderCount = concepts.length === 0 ? 4 : 0;
   return (
     <div className="flex items-start gap-3">
-      <div className="w-24 md:w-36 shrink-0 pt-0.5">
+      <div className="w-40 md:w-56 shrink-0 pt-0.5 flex items-center gap-1.5">
         <Link
           to={`/subject/${book}/ch/${chapter.num}`}
-          className="text-xs text-muted hover:text-ink"
-          title={`Chapter ${chapter.num}`}
+          className="text-xs text-muted hover:text-ink truncate"
+          title={chapter.title || `Chapter ${chapter.num}`}
         >
-          Ch {chapter.num}
+          <span className="text-muted/70">Ch {chapter.num}</span>
           {chapter.title ? ` · ${chapter.title}` : ""}
         </Link>
+        {chapter.pdf_url && (
+          <a
+            href={chapter.pdf_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted/70 hover:text-ink shrink-0"
+            title="Open the original NCERT PDF"
+            aria-label={`View ${chapter.title || `Chapter ${chapter.num}`} PDF`}
+          >
+            <span aria-hidden>📄</span>
+          </a>
+        )}
       </div>
       <div
         className={[

@@ -12,7 +12,8 @@ import re
 import shutil
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from backend.app.config import settings
@@ -23,10 +24,20 @@ router = APIRouter(prefix="/pdf", tags=["pdf"])
 
 PDF_ROOT = Path(settings.PDF_STORAGE_PATH).resolve()
 _SLUG_RE = re.compile(r"[^a-z0-9-]+")
+# Strict validator for path components — alphanumerics and single hyphens only.
+# Rejects "..", "/", leading dots, anything exotic.
+_SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,64}$")
 
 
 def _slugify(s: str) -> str:
     return _SLUG_RE.sub("-", s.strip().lower()).strip("-") or "untitled"
+
+
+def _validate_slug(value: str, field: str) -> str:
+    v = (value or "").strip().lower()
+    if not _SAFE_SLUG_RE.match(v):
+        raise HTTPException(400, f"Invalid {field}")
+    return v
 
 
 class IngestOneResponse(BaseModel):
@@ -109,4 +120,43 @@ async def stats(identity: dict = Depends(current_identity)):
     return StatsResponse(
         chunks_by_subject=rag.subject_stats(),
         pdfs_by_subject=pdf_parser.ingest_stats(),
+    )
+
+
+@router.get("/file")
+async def serve_pdf(
+    subject: str = Query(..., min_length=1),
+    book: str = Query(..., min_length=1),
+    chapter: int | None = Query(None, ge=1, le=200),
+    identity: dict = Depends(current_identity),
+) -> FileResponse:
+    """Serve the raw NCERT PDF for a given chapter (inline in the browser)."""
+    subject_v = _validate_slug(subject, "subject")
+    book_v = _validate_slug(book, "book")
+    base = PDF_ROOT / subject_v / book_v
+    if chapter is not None:
+        target = base / f"{chapter:02d}.pdf"
+    else:
+        target = PDF_ROOT / subject_v / f"{book_v}.pdf"
+
+    # Defence: ensure the resolved path is still under PDF_ROOT (guards
+    # against symlinks or any future slug expansion).
+    try:
+        resolved = target.resolve(strict=True)
+    except FileNotFoundError:
+        raise HTTPException(404, "PDF not found")
+    if PDF_ROOT not in resolved.parents and resolved != PDF_ROOT:
+        raise HTTPException(400, "Invalid path")
+
+    filename = f"{subject_v}-{book_v}"
+    if chapter is not None:
+        filename += f"-ch{chapter:02d}"
+    filename += ".pdf"
+    return FileResponse(
+        path=str(resolved),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="{filename}"',
+            "Cache-Control": "public, max-age=3600",
+        },
     )

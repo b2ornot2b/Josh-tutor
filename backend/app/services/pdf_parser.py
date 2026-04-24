@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import fitz  # PyMuPDF
@@ -115,6 +116,78 @@ def _clean(text: str) -> str:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
+
+
+# ---------------------------------------------------------------------------
+# Chapter-title heuristic
+# ---------------------------------------------------------------------------
+_TITLE_SKIP_PATTERNS = (
+    re.compile(r"^chapter\b", re.IGNORECASE),
+    re.compile(r"^\d+$"),
+    re.compile(r"^[A-Z][A-Z]\d*$"),  # fragment like "CH", "CH01"
+)
+
+
+def _looks_like_title(line: str) -> bool:
+    s = line.strip()
+    if not s or len(s) < 3 or len(s) > 80:
+        return False
+    if not any(c.isalpha() for c in s):
+        return False
+    if any(rx.match(s) for rx in _TITLE_SKIP_PATTERNS):
+        return False
+    # Mostly-uppercase heuristic — NCERT chapter titles are usually fully caps,
+    # sometimes mixed-case but short.
+    letters = [c for c in s if c.isalpha()]
+    if not letters:
+        return False
+    upper_ratio = sum(1 for c in letters if c.isupper()) / len(letters)
+    return upper_ratio >= 0.7
+
+
+@lru_cache(maxsize=256)
+def extract_chapter_title(path_str: str) -> str | None:
+    """Read page 1 of the PDF and guess the chapter title.
+
+    Cached by absolute path string. Return a Title-Cased string or None.
+    """
+    try:
+        with fitz.open(path_str) as doc:
+            if not doc.page_count:
+                return None
+            first = doc[0].get_text("text") or ""
+    except Exception:  # noqa: BLE001
+        return None
+    candidates: list[str] = []
+    seen: set[str] = set()
+    for raw in first.splitlines():
+        line = raw.strip()
+        if _looks_like_title(line):
+            key = line.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            candidates.append(line)
+        if len(candidates) >= 3:
+            break
+    if not candidates:
+        return None
+    # Pick the longest candidate — that's typically the full chapter title.
+    # (NCERT pages often have header + title; after dedup, the title wins.)
+    best = max(candidates, key=len)
+    # Some titles wrap across two very-short all-caps lines. If the longest
+    # is short and the next candidate doesn't repeat it, join them.
+    if len(candidates) > 1 and len(best) < 25:
+        other = next(
+            (c for c in candidates if c.lower() not in best.lower()
+             and best.lower() not in c.lower()),
+            None,
+        )
+        if other:
+            joined = f"{best} {other}".strip()
+            if len(joined) <= 80:
+                best = joined
+    return best.title().replace("'S", "'s")
 
 
 def chunk_page_text(
