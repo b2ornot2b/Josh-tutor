@@ -19,20 +19,27 @@ curricula:
       - slug: mathematics
         title: "Mathematics (Class VIII)"
         code: hemh1
-        chapters: 16       # chapter PDFs: hemh1<NN>.pdf, NN=01..16; full-book fallback hemh1ps.pdf
+        # Post-rationalisation chapters: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13.
+        # Ch 3 (Understanding Quadrilaterals) and Ch 14-16 were dropped; the
+        # fetcher skips 404s so the upper cap here is pre-rationalisation.
+        chapters: 16
     science:
       - slug: science
         title: "Science (Class VIII)"
         code: hesc1
-        chapters: 13       # legacy table of contents had 13 chapters post-rationalisation
+        chapters: 13
     sst:
+      # Codes verified April 2026 via WebSearch on ncert.nic.in:
+      #   history  -> hess2  (Our Pasts III)
+      #   geography -> hess3 (Resources and Development)
+      #   civics   -> hess4  (Social and Political Life III, 5 ch post-rationalisation)
       - slug: history
         title: "Our Pasts III (History)"
-        code: hehs1
+        code: hess2
         chapters: 10
       - slug: geography
         title: "Resources and Development (Geography)"
-        code: hess1
+        code: hess3
         chapters: 6
       - slug: civics
         title: "Social and Political Life III (Civics)"
@@ -45,7 +52,7 @@ curricula:
         chapters: 10
       - slug: it-so-happened
         title: "It So Happened"
-        code: hehh1
+        code: heih1   # was hehh1 — fixed after 404s; verified via ncert.nic.in
         chapters: 11
     hindi:
       - slug: vasant
