@@ -93,6 +93,25 @@ CREATE TABLE IF NOT EXISTS streaks (
 );
 
 -- ----------------------------------------------------------------------------
+-- School logs — what Joshua's teacher covered in class each day
+-- Populated by Joshua (typed free text, optionally tagged by subject).
+-- Linked concepts are resolved by the LLM after save and cached in concept_ids.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS school_logs (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id    INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    log_date      TEXT NOT NULL,                    -- YYYY-MM-DD (local day)
+    subject       TEXT,                              -- optional 'math' | 'science' | ...
+    topic         TEXT,                              -- short header (chapter, section)
+    notes         TEXT,                              -- longer free-form notes
+    concept_ids   TEXT NOT NULL DEFAULT '[]',       -- JSON array of linked concept ids
+    link_status   TEXT NOT NULL DEFAULT 'pending',  -- 'pending' | 'linked' | 'failed' | 'empty'
+    created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_school_logs_student_date
+    ON school_logs(student_id, log_date DESC);
+
+-- ----------------------------------------------------------------------------
 -- Seed: Joshua as the default student
 -- ----------------------------------------------------------------------------
 INSERT INTO students (id, name, grade, board)

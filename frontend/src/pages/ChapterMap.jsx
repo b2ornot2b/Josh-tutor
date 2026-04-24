@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import AppShell from "../components/AppShell.jsx";
 import ConceptNode from "../components/ConceptNode.jsx";
+import LoadingCarousel from "../components/LoadingCarousel.jsx";
 import { get } from "../services/api.js";
 
 export default function ChapterMap() {
@@ -50,7 +51,7 @@ export default function ChapterMap() {
         {error && <p className="text-muted">{error}</p>}
 
         {!statuses && !error && (
-          <div className="rounded-default bg-white shadow-card p-6 animate-pulse h-48" />
+          <LoadingCarousel label="Loading your concept map…" />
         )}
 
         {statuses && statuses.length === 0 && (

@@ -6,7 +6,7 @@ from openai import AsyncOpenAI, OpenAI
 
 from backend.app.config import settings
 
-_TIMEOUT = httpx.Timeout(60.0, connect=30.0)
+_TIMEOUT = httpx.Timeout(180.0, connect=30.0)
 
 
 def _client() -> OpenAI:

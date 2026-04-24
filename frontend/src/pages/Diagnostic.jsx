@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import AppShell from "../components/AppShell.jsx";
+import LoadingCarousel from "../components/LoadingCarousel.jsx";
 import { post } from "../services/api.js";
 
 export default function Diagnostic() {
@@ -72,7 +73,7 @@ export default function Diagnostic() {
         )}
 
         {!error && !questions && (
-          <div className="rounded-default bg-white shadow-card p-6 animate-pulse h-32" />
+          <LoadingCarousel label="Rishi is preparing your check-in…" />
         )}
 
         {questions && questions.length === 0 && (

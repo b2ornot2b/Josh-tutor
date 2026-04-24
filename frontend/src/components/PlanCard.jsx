@@ -18,13 +18,19 @@ export default function PlanCard({ plan, studentName = "Joshua" }) {
       {hasPlan ? (
         <div className="flex flex-col gap-3">
           <p className="text-white/90">
-            Today: <strong>{plan.today.new.subjectTitle}</strong>
-            {plan.today.new.chapterTitle ? ` — ${plan.today.new.chapterTitle}` : ""}
-            {plan.today.new.estMinutes ? ` · ~${plan.today.new.estMinutes} min` : ""}
+            Today: <strong>{plan.today.new.subject_title || plan.today.new.subjectTitle}</strong>
+            {plan.today.new.chapter_title ? ` — ${plan.today.new.chapter_title}` : ""}
+            {plan.today.new.title ? ` · ${plan.today.new.title}` : ""}
           </p>
+          {plan.today.new.reason?.includes("school") && (
+            <span className="inline-flex items-center gap-1.5 self-start rounded-default bg-white/15 text-white/90 text-xs px-2 py-1">
+              <span aria-hidden>📓</span>
+              Picked because your teacher just covered it
+            </span>
+          )}
           <div className="flex flex-wrap gap-3">
             <Link
-              to={`/lesson/${plan.today.new.conceptId}`}
+              to={`/lesson/${plan.today.new.concept_id || plan.today.new.conceptId}`}
               className="inline-flex items-center rounded-default bg-white text-ink px-4 py-2 font-medium hover:bg-bg transition-colors"
             >
               Start today's lesson

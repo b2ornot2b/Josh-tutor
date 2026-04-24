@@ -1,4 +1,4 @@
-"""Mastery-check endpoints."""
+"""Mastery-check endpoints — batch generate + bulk grade."""
 
 from __future__ import annotations
 
@@ -24,24 +24,33 @@ class QuestionOut(BaseModel):
 
 class StartResponse(BaseModel):
     session_id: str
-    first_question: QuestionOut
+    questions: list[QuestionOut]
     total: int
 
 
-class AnswerRequest(BaseModel):
+class SubmitRequest(BaseModel):
     session_id: str
-    answer: str
+    answers: list[str]
 
 
-class AnswerResponse(BaseModel):
+class GradedQuestion(BaseModel):
+    question: str
+    kind: str | None = None
+    options: list[str] | None = None
+    your_answer: str | None = None
+    correct_answer: str | None = None
     correct: bool
-    expected: str | None = None
-    feedback: str
-    finished: bool
-    asked: int | None = None
-    total: int | None = None
-    next_question: QuestionOut | None = None
-    result: dict | None = None
+    feedback: str | None = None
+    difficulty: str | None = None
+
+
+class SubmitResponse(BaseModel):
+    score: float
+    mastered: bool
+    threshold: float
+    concept_id: str
+    concept_title: str | None = None
+    questions: list[GradedQuestion]
 
 
 @router.post("/start", response_model=StartResponse)
@@ -49,33 +58,22 @@ async def start(
     req: StartRequest, identity: dict = Depends(current_identity)
 ) -> StartResponse:
     try:
-        session_id, first = await mastery.start_session(req.concept_id)
+        session_id, qs = await mastery.start_session(req.concept_id)
     except ValueError as e:
         raise HTTPException(400, str(e))
     return StartResponse(
         session_id=session_id,
-        first_question=QuestionOut(**first),
-        total=mastery._MAX_QUESTIONS,
+        questions=[QuestionOut(**q) for q in qs],
+        total=len(qs),
     )
 
 
-@router.post("/answer", response_model=AnswerResponse)
-async def answer(
-    req: AnswerRequest, identity: dict = Depends(current_identity)
-) -> AnswerResponse:
+@router.post("/submit", response_model=SubmitResponse)
+async def submit(
+    req: SubmitRequest, identity: dict = Depends(current_identity)
+) -> SubmitResponse:
     try:
-        payload = await mastery.submit_answer(req.session_id, req.answer)
+        data = await mastery.submit_bulk(req.session_id, req.answers)
     except ValueError as e:
         raise HTTPException(400, str(e))
-
-    next_q = payload.get("next_question")
-    return AnswerResponse(
-        correct=payload["correct"],
-        expected=payload.get("expected"),
-        feedback=payload["feedback"],
-        finished=payload["finished"],
-        asked=payload.get("asked"),
-        total=payload.get("total"),
-        next_question=QuestionOut(**next_q) if next_q else None,
-        result=payload.get("result"),
-    )
+    return SubmitResponse(**data)

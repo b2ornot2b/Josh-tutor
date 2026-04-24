@@ -4,6 +4,7 @@ import Home from "./pages/Home.jsx";
 import Lesson from "./pages/Lesson.jsx";
 import MasteryCheck from "./pages/MasteryCheck.jsx";
 import Progress from "./pages/Progress.jsx";
+import School from "./pages/School.jsx";
 
 export const routes = [
   { path: "/", Component: Home, label: "Home" },
@@ -11,6 +12,7 @@ export const routes = [
   { path: "/lesson/:conceptId", Component: Lesson, label: "Lesson" },
   { path: "/mastery/:conceptId", Component: MasteryCheck, label: "Mastery" },
   { path: "/progress", Component: Progress, label: "Progress" },
+  { path: "/school", Component: School, label: "School log" },
   { path: "/subject/:subject", Component: ChapterMap, label: "Concept map" },
   { path: "/subject/:subject/ch/:chapter", Component: ChapterMap, label: "Chapter map" },
 ];

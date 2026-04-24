@@ -2,21 +2,28 @@ import { useEffect, useState } from "react";
 
 import AppShell from "../components/AppShell.jsx";
 import PlanCard from "../components/PlanCard.jsx";
+import SchoolLogPrompt from "../components/SchoolLogPrompt.jsx";
 import SubjectTile from "../components/SubjectTile.jsx";
 import { get } from "../services/api.js";
 import { useStudent } from "../state/student.jsx";
 
 export default function Home() {
-  const { name, plan } = useStudent();
+  const { name } = useStudent();
   const [subjects, setSubjects] = useState(null);
+  const [plan, setPlan] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const data = await get("/subjects");
-        if (!cancelled) setSubjects(data);
+        const [subjectsData, planData] = await Promise.all([
+          get("/subjects"),
+          get("/student/plan").catch(() => null),
+        ]);
+        if (cancelled) return;
+        setSubjects(subjectsData);
+        setPlan(planData);
       } catch (e) {
         if (!cancelled) setError(e.message || "Could not load subjects");
       }
@@ -30,6 +37,8 @@ export default function Home() {
     <AppShell>
       <div className="flex flex-col gap-8">
         <PlanCard plan={plan} studentName={name} />
+
+        <SchoolLogPrompt />
 
         <section className="flex flex-col gap-3">
           <h2 className="text-h2 font-semibold tracking-tight">Subjects</h2>

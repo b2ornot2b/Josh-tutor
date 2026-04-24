@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { post } from "../services/api.js";
 import { readAloud } from "../services/voice.js";
 import KatexBlock from "./KatexBlock.jsx";
 
@@ -111,20 +112,47 @@ function CheckCard({ card, onAnswered }) {
   const [selected, setSelected] = useState(null);
   const [input, setInput] = useState("");
   const [result, setResult] = useState(null);
+  const [grading, setGrading] = useState(false);
 
-  const grade = (value) => {
-    const correct =
-      (value || "").trim().toLowerCase() === String(card.answer || "").trim().toLowerCase();
-    const feedback = correct
-      ? card.feedback_correct || "Nice."
-      : card.feedback_wrong || "Not quite — have another think.";
+  const applyResult = (correct, feedback) => {
     setResult({ correct, feedback });
     onAnswered && onAnswered(correct);
   };
 
+  const gradeLocal = (value) => {
+    const correct =
+      (value || "").trim().toLowerCase() ===
+      String(card.answer || "").trim().toLowerCase();
+    const feedback = correct
+      ? card.feedback_correct || "Nice."
+      : card.feedback_wrong || "Not quite — have another think.";
+    applyResult(correct, feedback);
+  };
+
+  const gradeShortRemote = async (value) => {
+    setGrading(true);
+    try {
+      const data = await post("/check/grade", {
+        question: card.question || "",
+        expected: card.answer || "",
+        given: value,
+        kind: "short",
+      });
+      applyResult(!!data.correct, data.feedback || "");
+    } catch {
+      gradeLocal(value); // fall back if the backend is unreachable
+    } finally {
+      setGrading(false);
+    }
+  };
+
   const submit = () => {
-    if (card.kind === "short") grade(input);
-    else if (selected != null) grade(selected);
+    if (grading) return;
+    if (card.kind === "short") {
+      gradeShortRemote(input);
+    } else if (selected != null) {
+      gradeLocal(selected);
+    }
   };
 
   return (
@@ -170,10 +198,13 @@ function CheckCard({ card, onAnswered }) {
         <button
           type="button"
           onClick={submit}
-          disabled={card.kind !== "short" ? selected == null : input.length === 0}
+          disabled={
+            grading ||
+            (card.kind !== "short" ? selected == null : input.trim().length === 0)
+          }
           className="self-start min-h-touch rounded-default bg-accent text-white px-4 py-2 disabled:opacity-50"
         >
-          Check my answer
+          {grading ? "Grading…" : "Check my answer"}
         </button>
       ) : (
         <p

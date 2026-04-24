@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
 from backend.app.db import connection
+from backend.app.services import log as log_service
 from backend.app.services.student import DEFAULT_STUDENT_ID
 
 MASTERY_THRESHOLD = 0.8  # score ≥ 0.8 counts as mastered
@@ -87,19 +88,34 @@ def _row_to_plan_concept(row: dict, reason: str) -> PlanConcept:
     )
 
 
-def _pick_new(rows: list[dict]) -> dict | None:
-    """First concept with score < threshold whose prereqs are all ≥ threshold."""
+def _pick_new(
+    rows: list[dict], *, boosted_ids: set[str] | None = None
+) -> dict | None:
+    """Pick the next concept to learn.
+
+    Priority:
+      1. Concepts Joshua has seen in school recently (boosted_ids) that are
+         unlocked and not yet mastered — ordered by the usual curriculum sort.
+      2. Otherwise, first curriculum concept with prereqs met.
+    """
     mastery_map = {r["id"]: r["score"] for r in rows}
-    for r in rows:
+
+    def _unlocked_and_unmastered(r: dict) -> bool:
         if r["score"] >= MASTERY_THRESHOLD:
-            continue
+            return False
         try:
             prereqs = json.loads(r["prerequisites"] or "[]")
         except json.JSONDecodeError:
             prereqs = []
-        if any(mastery_map.get(p, 0) < MASTERY_THRESHOLD for p in prereqs):
-            continue
-        return r
+        return all(mastery_map.get(p, 0) >= MASTERY_THRESHOLD for p in prereqs)
+
+    if boosted_ids:
+        for r in rows:
+            if r["id"] in boosted_ids and _unlocked_and_unmastered(r):
+                return r
+    for r in rows:
+        if _unlocked_and_unmastered(r):
+            return r
     return None
 
 
@@ -132,13 +148,21 @@ def _pick_weak_spot(rows: list[dict]) -> dict | None:
 
 async def build_plan(student_id: int = DEFAULT_STUDENT_ID) -> DailyPlan:
     rows = await _all_concepts_with_mastery(student_id)
-    new_row = _pick_new(rows)
+    covered = await log_service.recent_covered_concept_ids(student_id)
+    new_row = _pick_new(rows, boosted_ids=set(covered))
     review_rows = _pick_reviews(rows)
     weak_row = _pick_weak_spot(rows)
+
+    def _pc(row, reason):
+        pc = _row_to_plan_concept(row, reason)
+        if row["id"] in set(covered):
+            pc.reason = f"{reason}+school"
+        return pc
+
     return DailyPlan(
         student_id=student_id,
         today_iso=date.today().isoformat(),
-        new=_row_to_plan_concept(new_row, "new") if new_row else None,
-        reviews=[_row_to_plan_concept(r, "review") for r in review_rows],
-        weak_spot=_row_to_plan_concept(weak_row, "weak-spot") if weak_row else None,
+        new=_pc(new_row, "new") if new_row else None,
+        reviews=[_pc(r, "review") for r in review_rows],
+        weak_spot=_pc(weak_row, "weak-spot") if weak_row else None,
     )
