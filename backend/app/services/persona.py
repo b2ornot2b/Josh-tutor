@@ -75,11 +75,15 @@ def compose_system_prompt(
     *,
     rag: RAGContext | None = None,
     student: StudentContext | None = None,
+    memory_block: str | None = None,
     task_hint: str | None = None,
 ) -> str:
     """Compose the system prompt for an LLM call.
 
-    Order: persona → student context → RAG context → per-task hint.
+    Order: persona → student context → memory → RAG context → per-task hint.
+
+    `memory_block` is a rendered string from services.memory.to_prompt_block —
+    kept here as a plain string to avoid a circular import.
     """
     sections: list[str] = [persona_body()]
 
@@ -87,6 +91,12 @@ def compose_system_prompt(
         student_block = student.to_prompt_block()
         if student_block:
             sections.append("---\n\n# Student\n\n" + student_block)
+
+    if memory_block:
+        sections.append(
+            "---\n\n# What you remember about this student (use lightly)\n\n"
+            + memory_block.strip()
+        )
 
     if rag is not None:
         rag_block = rag.to_prompt_block()

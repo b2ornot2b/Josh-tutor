@@ -52,6 +52,39 @@ def _safe_svg(raw: str | None) -> str | None:
     return s
 
 
+# Mini-app HTML runs in a sandboxed iframe (no same-origin, no network access),
+# but we still strip attempted external references before caching — keeps the
+# feature offline-friendly and rejects obvious prompt-escape attempts.
+_APP_MAX_BYTES = 8 * 1024
+_APP_REJECT_RE = re.compile(
+    r"<\s*script[^>]*\ssrc\s*="
+    r"|<\s*link\b"
+    r"|<\s*iframe\b|<\s*embed\b|<\s*object\b"
+    r"|\bfetch\s*\(|\bXMLHttpRequest\b"
+    r"|\bimportScripts\b|\beval\s*\("
+    r"|\bnew\s+WebSocket\b"
+    r"|src\s*=\s*['\"]\s*https?:"
+    r"|src\s*=\s*['\"]\s*//",
+    re.IGNORECASE,
+)
+
+
+def _safe_app(raw: str | None) -> str | None:
+    if not raw or not isinstance(raw, str):
+        return None
+    s = raw.strip()
+    if not s:
+        return None
+    if len(s.encode("utf-8")) > _APP_MAX_BYTES:
+        return None
+    lower = s.lower()
+    if "<!doctype" not in lower and "<html" not in lower:
+        return None
+    if _APP_REJECT_RE.search(s):
+        return None
+    return s
+
+
 def _load_prompt() -> str:
     return _PROMPT_PATH.read_text(encoding="utf-8").strip()
 
@@ -107,9 +140,21 @@ def _validate_cards(data: Any) -> dict:
         svg = _safe_svg(c.get("svg"))
         if svg:
             card["svg"] = svg
+        # Optional mini-app HTML — only one per lesson, sanitized.
+        app = _safe_app(c.get("app"))
+        if app:
+            card["app"] = app
         clean.append(card)
     if not clean:
         raise ValueError("No valid cards after cleaning")
+    # Enforce at most ONE mini-app per lesson — keep the first, drop the rest.
+    app_seen = False
+    for card in clean:
+        if "app" in card:
+            if app_seen:
+                card.pop("app", None)
+            else:
+                app_seen = True
     data["cards"] = clean
     return data
 

@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from sse_starlette.sse import EventSourceResponse
 
 from backend.app.models.schemas import ChatRequest
-from backend.app.services import llm, persona, rag, student
+from backend.app.services import llm, memory, persona, rag, student
 from backend.app.utils.auth_optional import current_identity
 
 router = APIRouter()
@@ -47,9 +47,12 @@ def _rag_context(req: ChatRequest) -> persona.RAGContext | None:
 async def chat(req: ChatRequest, identity: dict = Depends(current_identity)):
     student_ctx = await _student_context(identity)
     rag_ctx = _rag_context(req)
+    mem = await memory.build_memory()
+    memory_block = memory.to_prompt_block(mem)
 
     system_prompt = persona.compose_system_prompt(
         student=student_ctx,
+        memory_block=memory_block,
         rag=rag_ctx,
     )
 

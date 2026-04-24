@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import AppShell from "../components/AppShell.jsx";
 import PlanCard from "../components/PlanCard.jsx";
+import RecapCard from "../components/RecapCard.jsx";
 import SchoolLogPrompt from "../components/SchoolLogPrompt.jsx";
 import SubjectTile from "../components/SubjectTile.jsx";
 import { get } from "../services/api.js";
@@ -37,6 +38,8 @@ export default function Home() {
     <AppShell>
       <div className="flex flex-col gap-8">
         <PlanCard plan={plan} studentName={name} />
+
+        <RecapCard />
 
         <SchoolLogPrompt />
 

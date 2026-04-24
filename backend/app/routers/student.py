@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
+from backend.app.services import recap as recap_service
 from backend.app.services import scheduler, student
 from backend.app.utils.auth_optional import current_identity
 
@@ -131,6 +132,27 @@ async def mark_active(identity: dict = Depends(current_identity)) -> dict:
         "longest_days": s.longest_days,
         "last_day": s.last_day,
     }
+
+
+class RecapOut(BaseModel):
+    text: str
+    title_hint: str
+    generated_on: str
+    has_content: bool
+
+
+@router.get("/recap", response_model=RecapOut)
+async def get_recap_endpoint(
+    force: bool = False, identity: dict = Depends(current_identity)
+) -> RecapOut:
+    sid = identity.get("student_id") or student.DEFAULT_STUDENT_ID
+    r = await recap_service.get_recap(sid, force=force)
+    return RecapOut(
+        text=r.text,
+        title_hint=r.title_hint,
+        generated_on=r.generated_on,
+        has_content=r.has_content,
+    )
 
 
 class PreferencesRequest(BaseModel):

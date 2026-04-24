@@ -22,6 +22,7 @@ class Card(BaseModel):
     body: str | None = None
     math: str | None = None
     svg: str | None = None
+    app: str | None = None
     question: str | None = None
     kind: str | None = None
     options: list[str] | None = None

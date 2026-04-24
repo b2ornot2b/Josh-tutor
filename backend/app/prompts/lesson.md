@@ -91,4 +91,47 @@ Always end with a `connect` card (or an `explain` wrap-up).
 - Never exceed ~120 words in a single card body.
 - `svg` is **optional** — include it only when a picture will actually help.
   It is valid on `explain`, `show`, and `connect` cards (skip on `check`).
+- `app` is **optional** (see "Mini-apps" below) — a tiny interactive widget.
+  At most ONE card in the whole lesson should carry an `app`, and only when
+  the concept genuinely benefits from playing with something live.
 - Return only JSON. No markdown fences around the outer object.
+
+## Mini-apps (optional `app` field)
+
+For concepts that come alive through manipulation — a slider that changes
+pressure as area changes, a drag-to-rearrange sentence, a button that
+simulates a pendulum — include a tiny interactive HTML widget in the card's
+`app` field. Rules:
+
+- **Exactly one `app` per lesson**, and only when hands-on play genuinely
+  adds understanding. Prefer an SVG diagram otherwise.
+- Best-fit card types: `show` (primary), `explain` (secondary).
+- The value of `app` is a full HTML document string starting with
+  `<!doctype html>` and including a `<style>` and `<script>` block. It runs
+  in a sandboxed iframe with NO same-origin access, NO cookies, NO network
+  — treat it as offline, static, self-contained.
+
+### HTML requirements
+
+- No external `<script src="…">`, no `<link rel="stylesheet">`, no
+  `fetch()`, no `XMLHttpRequest`, no images from URLs (use CSS shapes or
+  inline SVG instead).
+- Inline `<script>` is allowed and expected. Plain vanilla JS only.
+- Style with inline `<style>`. Inherit colours from CSS custom properties:
+  `color: var(--ink, #1c1c1a);` and `background: var(--bg, #fafaf7);` so
+  the widget blends with both light and dark themes.
+- Aim for ≤ 4 KB total. Fixed viewport width 100%, height ≤ 360 px.
+- No persistent state, no cookies, no localStorage reads/writes — state
+  is in memory only.
+- The widget must be immediately understandable without instructions.
+
+### Example shape
+
+```json
+{
+  "type": "show",
+  "title": "Feel pressure change with area",
+  "body": "Drag the slider to shrink the contact area. Watch the pressure grow.",
+  "app": "<!doctype html><html><head><style>body{font-family:sans-serif;color:var(--ink,#1c1c1a);background:var(--bg,#fafaf7);padding:16px;margin:0}.box{width:300px;height:120px;background:#2f6f4e;margin:8px 0;transition:width .2s}output{font-weight:600}</style></head><body><label>Area <input id=a type=range min=1 max=10 value=5></label><div id=box class=box></div>Pressure = <output id=p>2.0</output> N/m²<script>const F=10,a=document.getElementById('a'),b=document.getElementById('box'),p=document.getElementById('p');function u(){const v=+a.value;b.style.width=(40+v*25)+'px';p.textContent=(F/v).toFixed(2)}a.oninput=u;u()</script></body></html>"
+}
+```
