@@ -1,4 +1,5 @@
 import ChapterMap from "./pages/ChapterMap.jsx";
+import Curiosity from "./pages/Curiosity.jsx";
 import Diagnostic from "./pages/Diagnostic.jsx";
 import Home from "./pages/Home.jsx";
 import Lesson from "./pages/Lesson.jsx";
@@ -13,6 +14,7 @@ export const routes = [
   { path: "/lesson/:conceptId", Component: Lesson, label: "Lesson" },
   { path: "/mastery/:conceptId", Component: MasteryCheck, label: "Mastery" },
   { path: "/teach/:conceptId", Component: TeachBack, label: "Teach back" },
+  { path: "/curious", Component: Curiosity, label: "Ask anything" },
   { path: "/progress", Component: Progress, label: "Progress" },
   { path: "/school", Component: School, label: "School log" },
   { path: "/subject/:subject", Component: ChapterMap, label: "Concept map" },

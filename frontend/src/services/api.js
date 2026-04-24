@@ -32,6 +32,11 @@ export async function post(path, body, config) {
   return data;
 }
 
+export async function del(path, config) {
+  const { data } = await api.delete(path, config);
+  return data;
+}
+
 export function stream(path, { onDelta, onDone, onError, body, signal } = {}) {
   const url = baseURL.replace(/\/+$/, "") + path;
   const controller = new AbortController();

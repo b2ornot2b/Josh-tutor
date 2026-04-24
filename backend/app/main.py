@@ -10,6 +10,7 @@ from backend.app.routers import catalog as catalog_router
 from backend.app.routers import chat as chat_router
 from backend.app.routers import check as check_router
 from backend.app.routers import concept as concept_router
+from backend.app.routers import curiosity as curiosity_router
 from backend.app.routers import diagnostic as diagnostic_router
 from backend.app.routers import health as health_router
 from backend.app.routers import lesson as lesson_router
@@ -53,6 +54,7 @@ app.include_router(pdf_router.router, prefix="/api")
 app.include_router(catalog_router.router, prefix="/api")
 app.include_router(check_router.router, prefix="/api")
 app.include_router(concept_router.router, prefix="/api")
+app.include_router(curiosity_router.router, prefix="/api")
 app.include_router(lesson_router.router, prefix="/api")
 app.include_router(log_router.router, prefix="/api")
 app.include_router(mastery_router.router, prefix="/api")

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import AppShell from "../components/AppShell.jsx";
+import CuriosityPrompt from "../components/CuriosityPrompt.jsx";
 import PlanCard from "../components/PlanCard.jsx";
 import RecapCard from "../components/RecapCard.jsx";
 import SchoolLogPrompt from "../components/SchoolLogPrompt.jsx";
@@ -42,6 +43,8 @@ export default function Home() {
         <RecapCard />
 
         <SchoolLogPrompt />
+
+        <CuriosityPrompt />
 
         <section className="flex flex-col gap-3">
           <h2 className="text-h2 font-semibold tracking-tight">Subjects</h2>
