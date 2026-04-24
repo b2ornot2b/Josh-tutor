@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { stream } from "../services/api.js";
+import MicButton from "./MicButton.jsx";
 
 export default function AskPanel({ subject, chapter, concept, title = "Ask Rishi" }) {
   const [messages, setMessages] = useState([]); // {role, content}
@@ -98,12 +99,12 @@ export default function AskPanel({ subject, chapter, concept, title = "Ask Rishi
           </div>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 items-center">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKey}
-          placeholder="Type your question..."
+          placeholder="Type or hold the mic"
           disabled={pending}
           className="flex-1 min-h-touch rounded-default border border-muted/30 px-3"
         />
@@ -115,6 +116,14 @@ export default function AskPanel({ subject, chapter, concept, title = "Ask Rishi
         >
           {pending ? "…" : "Ask"}
         </button>
+      </div>
+      <div className="flex justify-center pt-1">
+        <MicButton
+          size="md"
+          subject={subject}
+          chapter={chapter}
+          concept={concept}
+        />
       </div>
     </aside>
   );

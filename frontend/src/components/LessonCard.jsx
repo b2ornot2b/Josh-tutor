@@ -1,6 +1,44 @@
 import { useState } from "react";
 
+import { readAloud } from "../services/voice.js";
 import KatexBlock from "./KatexBlock.jsx";
+
+function SpeakerButton({ text, label = "Read aloud" }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const play = async () => {
+    if (!text?.trim() || busy) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await readAloud(text);
+    } catch (e) {
+      setErr(e?.message || "Couldn't play audio");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={play}
+      aria-label={label}
+      title={err || label}
+      className={[
+        "inline-flex items-center justify-center w-9 h-9 rounded-full shrink-0",
+        busy ? "bg-accent/20" : "bg-bg hover:bg-accent/10",
+        err ? "text-highlight" : "text-muted",
+      ].join(" ")}
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" aria-hidden>
+        <path d="M3 10v4a1 1 0 0 0 1 1h3l4 4a1 1 0 0 0 1.7-.7V5.7A1 1 0 0 0 11 5l-4 4H4a1 1 0 0 0-1 1z" />
+        {!busy && (
+          <path d="M16.5 12a4.5 4.5 0 0 0-2.25-3.9v7.8A4.5 4.5 0 0 0 16.5 12zm-2.25-8a.75.75 0 0 0-.75.75v.13A8.5 8.5 0 0 1 19.5 12a8.5 8.5 0 0 1-6 8.12v.13a.75.75 0 0 0 1 .7 10 10 0 0 0 0-17.9.75.75 0 0 0-.25-.05z" />
+        )}
+      </svg>
+    </button>
+  );
+}
 
 function MathEnrichedText({ text }) {
   // Render inline $...$ math; leave $$...$$ for block mode.
@@ -35,7 +73,10 @@ function MathEnrichedText({ text }) {
 function ExplainCard({ card }) {
   return (
     <article className="rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-3">
-      <h3 className="font-semibold">{card.title}</h3>
+      <header className="flex items-start gap-3 justify-between">
+        <h3 className="font-semibold">{card.title}</h3>
+        <SpeakerButton text={`${card.title}. ${card.body || ""}`} />
+      </header>
       <p className="whitespace-pre-wrap leading-relaxed">
         <MathEnrichedText text={card.body} />
       </p>
@@ -49,10 +90,13 @@ function ExplainCard({ card }) {
 function ShowCard({ card }) {
   return (
     <article className="rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-3 border-l-4 border-accent/60">
-      <h3 className="font-semibold flex items-center gap-2">
-        <span aria-hidden>📐</span>
-        {card.title}
-      </h3>
+      <header className="flex items-start gap-3 justify-between">
+        <h3 className="font-semibold flex items-center gap-2">
+          <span aria-hidden>📐</span>
+          {card.title}
+        </h3>
+        <SpeakerButton text={`${card.title}. ${card.body || ""}`} />
+      </header>
       <div className="whitespace-pre-wrap leading-relaxed">
         <MathEnrichedText text={card.body} />
       </div>
@@ -148,10 +192,13 @@ function CheckCard({ card, onAnswered }) {
 function ConnectCard({ card }) {
   return (
     <article className="rounded-default bg-accent/5 shadow-card p-5 md:p-6 flex flex-col gap-2 border-l-4 border-accent">
-      <h3 className="font-semibold flex items-center gap-2">
-        <span aria-hidden>🪢</span>
-        {card.title}
-      </h3>
+      <header className="flex items-start gap-3 justify-between">
+        <h3 className="font-semibold flex items-center gap-2">
+          <span aria-hidden>🪢</span>
+          {card.title}
+        </h3>
+        <SpeakerButton text={`${card.title}. ${card.body || ""}`} />
+      </header>
       <p className="whitespace-pre-wrap leading-relaxed">
         <MathEnrichedText text={card.body} />
       </p>
