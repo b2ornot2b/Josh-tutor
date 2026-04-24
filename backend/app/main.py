@@ -15,6 +15,7 @@ from backend.app.routers import health as health_router
 from backend.app.routers import lesson as lesson_router
 from backend.app.routers import log as log_router
 from backend.app.routers import mastery as mastery_router
+from backend.app.routers import models as models_router
 from backend.app.routers import pdf as pdf_router
 from backend.app.routers import student as student_router
 from backend.app.routers import tips as tips_router
@@ -27,6 +28,8 @@ async def lifespan(_: FastAPI):
         f"[josh-tutor] model={settings.LLM_MODEL!r} "
         f"base={settings.LLM_BASE_URL!r} frontend={settings.FRONTEND_URL!r}"
     )
+    # Apply any saved per-student model preference before serving traffic.
+    await models_router.hydrate_from_preferences()
     # Warm the tip cache in the background so the first wait feels instant.
     asyncio.create_task(tips_service.prime_if_stale())
     yield
@@ -52,6 +55,7 @@ app.include_router(concept_router.router, prefix="/api")
 app.include_router(lesson_router.router, prefix="/api")
 app.include_router(log_router.router, prefix="/api")
 app.include_router(mastery_router.router, prefix="/api")
+app.include_router(models_router.router, prefix="/api")
 app.include_router(student_router.router, prefix="/api")
 app.include_router(diagnostic_router.router, prefix="/api")
 app.include_router(tips_router.router, prefix="/api")

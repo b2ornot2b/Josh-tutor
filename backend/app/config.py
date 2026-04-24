@@ -4,7 +4,10 @@ import yaml
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ENV = REPO_ROOT / "backend" / ".env"
 LLM_YAML = REPO_ROOT / "llm.yaml"
+
+DEFAULT_MODEL = "gemini-2.5-flash"
 
 
 def _yaml_defaults() -> dict[str, str]:
@@ -22,7 +25,9 @@ def _yaml_defaults() -> dict[str, str]:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=str(BACKEND_ENV), extra="ignore"
+    )
 
     LLM_BASE_URL: str = ""
     LLM_API_KEY: str = ""
@@ -40,6 +45,9 @@ def _build() -> Settings:
     for key, value in _yaml_defaults().items():
         if value and not getattr(s, key, ""):
             object.__setattr__(s, key, value)
+    # Final default if neither env nor llm.yaml set a model
+    if not s.LLM_MODEL:
+        object.__setattr__(s, "LLM_MODEL", DEFAULT_MODEL)
     return s
 
 
