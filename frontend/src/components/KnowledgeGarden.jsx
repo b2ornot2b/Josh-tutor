@@ -34,26 +34,77 @@ function stateClasses(s) {
   }
 }
 
+const STATE_LABEL = {
+  mastered: "mastered",
+  progress: "in progress",
+  ready: "ready",
+  locked: "locked",
+  empty: "no concept yet",
+};
+
 function Dot({ concept, chapter, book, placeholder }) {
   const s = placeholder ? "empty" : stateFor(concept);
-  const label = placeholder
+  const a11yLabel = placeholder
     ? `Ch ${chapter.num} · no concepts yet`
-    : `${concept.title} · ${s}`;
+    : `${concept.title} · ${STATE_LABEL[s]}`;
+
   const square = (
     <span
-      title={label}
-      aria-label={label}
+      aria-label={a11yLabel}
       className={[
         "w-4 h-4 rounded-[4px] inline-block transition-transform",
         stateClasses(s),
-        concept ? "hover:scale-125 cursor-pointer" : "",
+        concept ? "group-hover:scale-125 group-focus-visible:scale-125 cursor-pointer" : "",
       ].join(" ")}
     />
   );
+
+  const tooltip = (
+    <span
+      role="tooltip"
+      className={[
+        "pointer-events-none absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2",
+        "whitespace-nowrap max-w-[16rem] truncate",
+        "rounded-default bg-ink text-bg text-xs leading-tight px-2 py-1.5 shadow-card",
+        "opacity-0 translate-y-0.5",
+        "group-hover:opacity-100 group-hover:translate-y-0",
+        "group-focus-visible:opacity-100 group-focus-visible:translate-y-0",
+        "transition-[opacity,transform] duration-100",
+      ].join(" ")}
+    >
+      {placeholder ? (
+        <span className="opacity-80">Ch {chapter.num} · not decomposed</span>
+      ) : (
+        <>
+          <span className="font-medium">{concept.title}</span>
+          <span className="opacity-70"> · {STATE_LABEL[s]}</span>
+        </>
+      )}
+      {/* little caret pointing down at the dot */}
+      <span
+        aria-hidden
+        className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-ink"
+      />
+    </span>
+  );
+
   if (concept) {
-    return <Link to={`/lesson/${concept.id}`}>{square}</Link>;
+    return (
+      <Link
+        to={`/lesson/${concept.id}`}
+        className="relative inline-block group focus-visible:outline-none"
+      >
+        {square}
+        {tooltip}
+      </Link>
+    );
   }
-  return square;
+  return (
+    <span className="relative inline-block group">
+      {square}
+      {tooltip}
+    </span>
+  );
 }
 
 function ChapterRow({ chapter, book, dense = false }) {
