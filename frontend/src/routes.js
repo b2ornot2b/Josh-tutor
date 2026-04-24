@@ -4,6 +4,7 @@ import Diagnostic from "./pages/Diagnostic.jsx";
 import Home from "./pages/Home.jsx";
 import Lesson from "./pages/Lesson.jsx";
 import MasteryCheck from "./pages/MasteryCheck.jsx";
+import PdfViewer from "./pages/PdfViewer.jsx";
 import Progress from "./pages/Progress.jsx";
 import School from "./pages/School.jsx";
 import SubjectOverview from "./pages/SubjectOverview.jsx";
@@ -22,4 +23,5 @@ export const routes = [
   { path: "/school", Component: School, label: "School log" },
   { path: "/subject/:subject", Component: SubjectOverview, label: "Subject" },
   { path: "/subject/:subject/ch/:chapter", Component: ChapterMap, label: "Chapter" },
+  { path: "/pdf/:subject/:book/:chapter", Component: PdfViewer, label: "PDF" },
 ];

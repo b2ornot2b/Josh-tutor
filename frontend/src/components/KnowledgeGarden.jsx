@@ -107,14 +107,14 @@ function Dot({ concept, chapter, book, placeholder }) {
   );
 }
 
-function ChapterRow({ chapter, book, dense = false }) {
+function ChapterRow({ chapter, book, subject, dense = false }) {
   const concepts = chapter.concepts || [];
   const placeholderCount = concepts.length === 0 ? 4 : 0;
   return (
     <div className="flex items-start gap-3">
       <div className="w-40 md:w-56 shrink-0 pt-0.5 flex items-center gap-1.5">
         <Link
-          to={`/subject/${book}/ch/${chapter.num}`}
+          to={`/subject/${subject}/ch/${chapter.num}`}
           className="text-xs text-muted hover:text-ink truncate"
           title={chapter.title || `Chapter ${chapter.num}`}
         >
@@ -122,16 +122,14 @@ function ChapterRow({ chapter, book, dense = false }) {
           {chapter.title ? ` · ${chapter.title}` : ""}
         </Link>
         {chapter.pdf_url && (
-          <a
-            href={chapter.pdf_url}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to={`/pdf/${subject}/${book}/${chapter.num}`}
             className="text-muted/70 hover:text-ink shrink-0"
             title="Open the original NCERT PDF"
             aria-label={`View ${chapter.title || `Chapter ${chapter.num}`} PDF`}
           >
             <span aria-hidden>📄</span>
-          </a>
+          </Link>
         )}
       </div>
       <div
@@ -151,7 +149,7 @@ function ChapterRow({ chapter, book, dense = false }) {
   );
 }
 
-export default function KnowledgeGarden({ books, dense = false }) {
+export default function KnowledgeGarden({ books, subject, dense = false }) {
   if (!books || books.length === 0) return null;
   return (
     <div className="flex flex-col gap-5">
@@ -168,6 +166,7 @@ export default function KnowledgeGarden({ books, dense = false }) {
                 key={`${book.slug}-${ch.num}`}
                 chapter={ch}
                 book={book.slug}
+                subject={subject}
                 dense={dense}
               />
             ))}

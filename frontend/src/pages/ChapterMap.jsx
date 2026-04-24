@@ -30,10 +30,8 @@ export default function ChapterMap() {
   }, [subject, chapter]);
 
   const chapterTitle = statuses?.[0]?.chapter_title;
-  const pdfUrl =
-    subject && chapter
-      ? `/api/pdf/file?subject=${subject}&book=${subject}&chapter=${chapter}`
-      : null;
+  const pdfRoute =
+    subject && chapter ? `/pdf/${subject}/${subject}/${chapter}` : null;
 
   return (
     <AppShell>
@@ -56,17 +54,15 @@ export default function ChapterMap() {
               {subject ? subject[0].toUpperCase() + subject.slice(1) : "All concepts"}
               {chapter && ` · Chapter ${chapter}`}
             </h1>
-            {pdfUrl && (
-              <a
-                href={pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+            {pdfRoute && (
+              <Link
+                to={pdfRoute}
                 className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-                title="Open the original NCERT PDF in a new tab"
+                title="Open the PDF here in the app"
               >
                 <span aria-hidden>📄</span>
                 view PDF
-              </a>
+              </Link>
             )}
           </div>
           {chapterTitle && (

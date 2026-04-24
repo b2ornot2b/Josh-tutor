@@ -6,7 +6,7 @@ import KnowledgeGarden from "../components/KnowledgeGarden.jsx";
 import LoadingCarousel from "../components/LoadingCarousel.jsx";
 import { get, post } from "../services/api.js";
 
-function ChapterCard({ chapter, book }) {
+function ChapterCard({ chapter, book, subject }) {
   const pct = chapter.concept_count
     ? Math.round((chapter.mastered_count / chapter.concept_count) * 100)
     : null;
@@ -14,7 +14,7 @@ function ChapterCard({ chapter, book }) {
     <div className="rounded-default bg-surface shadow-card p-4 flex flex-col gap-2 hover:shadow-md transition-shadow">
       <div className="flex items-baseline justify-between gap-2">
         <Link
-          to={`/subject/${book}/ch/${chapter.num}`}
+          to={`/subject/${subject}/ch/${chapter.num}`}
           className="font-medium hover:text-accent flex-1 min-w-0"
         >
           <span className="text-muted">Chapter {chapter.num}</span>
@@ -34,22 +34,20 @@ function ChapterCard({ chapter, book }) {
       </div>
       <div className="flex items-center justify-between text-xs text-muted pt-1">
         <Link
-          to={`/subject/${book}/ch/${chapter.num}`}
+          to={`/subject/${subject}/ch/${chapter.num}`}
           className="hover:text-ink"
         >
           {chapter.concept_count ? "open chapter map" : "open chapter"} →
         </Link>
         {chapter.pdf_url && (
-          <a
-            href={chapter.pdf_url}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to={`/pdf/${subject}/${book}/${chapter.num}`}
             className="inline-flex items-center gap-1 hover:text-ink"
-            title="Open the original NCERT PDF in a new tab"
+            title="Open the PDF here in the app"
           >
             <span aria-hidden>📄</span>
             view PDF
-          </a>
+          </Link>
         )}
       </div>
     </div>
@@ -146,7 +144,7 @@ export default function SubjectOverview() {
                   click any square to jump into that concept
                 </span>
               </header>
-              <KnowledgeGarden books={data.books} />
+              <KnowledgeGarden books={data.books} subject={subject} />
             </section>
 
             {/* Chapter cards */}
@@ -165,6 +163,7 @@ export default function SubjectOverview() {
                         key={`${book.slug}-${ch.num}`}
                         chapter={ch}
                         book={book.slug}
+                        subject={subject}
                       />
                     ))}
                   </div>
