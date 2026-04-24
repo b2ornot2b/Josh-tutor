@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from backend.app.services import grader, persona, progression, rag, student
+from backend.app.services import achievements, grader, persona, progression, rag, student
 from backend.app.utils.json_llm import ask_json
 
 _PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "mastery.md"
@@ -326,12 +326,16 @@ async def _finalise(session: Session) -> dict[str, Any]:
         session.student_id, session.concept_id, score
     )
     session.finished = True
+    bag = await achievements.compute(
+        session.student_id, session.concept_id, mastered=crossed
+    )
     return {
         "score": round(score, 3),
         "mastered": crossed,
         "threshold": _PASS_THRESHOLD,
         "concept_id": session.concept_id,
         "concept_title": session.concept_title,
+        "achievements": [asdict(a) for a in bag.as_list()],
         "questions": [
             {
                 "question": q.question.get("question"),

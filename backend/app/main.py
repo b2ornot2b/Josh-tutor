@@ -18,6 +18,7 @@ from backend.app.routers import mastery as mastery_router
 from backend.app.routers import models as models_router
 from backend.app.routers import pdf as pdf_router
 from backend.app.routers import student as student_router
+from backend.app.routers import teach as teach_router
 from backend.app.routers import tips as tips_router
 from backend.app.routers import voice as voice_router
 
@@ -57,6 +58,7 @@ app.include_router(log_router.router, prefix="/api")
 app.include_router(mastery_router.router, prefix="/api")
 app.include_router(models_router.router, prefix="/api")
 app.include_router(student_router.router, prefix="/api")
+app.include_router(teach_router.router, prefix="/api")
 app.include_router(diagnostic_router.router, prefix="/api")
 app.include_router(tips_router.router, prefix="/api")
 app.include_router(voice_router.router, prefix="/api")

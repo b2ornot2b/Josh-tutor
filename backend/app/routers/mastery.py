@@ -44,12 +44,21 @@ class GradedQuestion(BaseModel):
     difficulty: str | None = None
 
 
+class AchievementOut(BaseModel):
+    kind: str
+    title: str
+    message: str
+    emoji: str = "✨"
+    value: int | None = None
+
+
 class SubmitResponse(BaseModel):
     score: float
     mastered: bool
     threshold: float
     concept_id: str
     concept_title: str | None = None
+    achievements: list[AchievementOut] = []
     questions: list[GradedQuestion]
 
 

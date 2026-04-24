@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import AppShell from "../components/AppShell.jsx";
+import CelebrationBurst from "../components/CelebrationBurst.jsx";
 import LoadingCarousel from "../components/LoadingCarousel.jsx";
 import { post } from "../services/api.js";
 
@@ -64,61 +65,100 @@ function Question({ question, value, onChange, onNext, isLast }) {
   );
 }
 
+function AchievementPills({ achievements }) {
+  if (!achievements || achievements.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      {achievements.map((a, i) => (
+        <div
+          key={i}
+          className={[
+            "rounded-default px-3 py-2 flex items-start gap-3",
+            i === 0
+              ? "bg-accent/15 border border-accent/40"
+              : "bg-highlight/15 border border-highlight/40",
+          ].join(" ")}
+        >
+          <span className="text-xl shrink-0" aria-hidden>{a.emoji}</span>
+          <div className="flex-1 flex flex-col">
+            <strong className="text-sm">{a.title}</strong>
+            <span className="text-sm text-muted">{a.message}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ResultPanel({ result, conceptId }) {
   const pct = Math.round(result.score * 100);
   const navigate = useNavigate();
+  const achievements = result.achievements || [];
   return (
-    <article className="flex flex-col gap-4 rounded-default bg-surface shadow-card p-6">
-      <h2 className="font-semibold tracking-tight">
-        {result.mastered ? "Mastered! 🔥" : "Good try — not quite yet."}
-      </h2>
-      <p>
-        You got {pct}% ({result.questions.filter((q) => q.correct).length} of{" "}
-        {result.questions.length}).{" "}
-        {result.mastered
-          ? "This concept is now green on your progress map."
-          : "Rishi will bring you back to this one soon."}
-      </p>
-      <ul className="flex flex-col gap-2 text-sm">
-        {result.questions.map((q, i) => (
-          <li
-            key={i}
-            className={[
-              "rounded-default px-3 py-2",
-              q.correct ? "bg-accent/5" : "bg-bg",
-            ].join(" ")}
+    <CelebrationBurst active={result.mastered}>
+      <article className="flex flex-col gap-4 rounded-default bg-surface shadow-card p-6 relative z-10">
+        <h2 className="font-semibold tracking-tight">
+          {result.mastered ? "Mastered! 🌱" : "Good try — not quite yet."}
+        </h2>
+        <p>
+          You got {pct}% ({result.questions.filter((q) => q.correct).length} of{" "}
+          {result.questions.length}).{" "}
+          {result.mastered
+            ? "This concept is now green on your progress map."
+            : "Rishi will bring you back to this one soon."}
+        </p>
+
+        {achievements.length > 0 && <AchievementPills achievements={achievements} />}
+
+        <ul className="flex flex-col gap-2 text-sm">
+          {result.questions.map((q, i) => (
+            <li
+              key={i}
+              className={[
+                "rounded-default px-3 py-2",
+                q.correct ? "bg-accent/5" : "bg-bg",
+              ].join(" ")}
+            >
+              <strong>{q.correct ? "✓" : "✗"}</strong> {q.question}
+              <div className="text-muted text-xs mt-1 flex flex-col gap-0.5">
+                <span>
+                  You: <em>{q.your_answer || "—"}</em>
+                  {!q.correct && q.correct_answer && (
+                    <>
+                      {" · "}Expected: <em>{q.correct_answer}</em>
+                    </>
+                  )}
+                </span>
+                {q.feedback && <span>{q.feedback}</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          {result.mastered && (
+            <Link
+              to={`/teach/${conceptId}`}
+              className="min-h-touch rounded-default bg-accent text-white px-4 py-2 font-medium hover:bg-accent/90"
+            >
+              Teach it back to Rishi
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="min-h-touch rounded-default bg-surface border border-accent text-accent px-4 py-2"
           >
-            <strong>{q.correct ? "✓" : "✗"}</strong> {q.question}
-            <div className="text-muted text-xs mt-1 flex flex-col gap-0.5">
-              <span>
-                You: <em>{q.your_answer || "—"}</em>
-                {!q.correct && q.correct_answer && (
-                  <>
-                    {" · "}Expected: <em>{q.correct_answer}</em>
-                  </>
-                )}
-              </span>
-              {q.feedback && <span>{q.feedback}</span>}
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="min-h-touch rounded-default bg-accent text-white px-4 py-2"
-        >
-          Back home
-        </button>
-        <Link
-          to={`/lesson/${conceptId}`}
-          className="min-h-touch rounded-default bg-surface border border-accent text-accent px-4 py-2"
-        >
-          Revisit the lesson
-        </Link>
-      </div>
-    </article>
+            Back home
+          </button>
+          <Link
+            to={`/lesson/${conceptId}`}
+            className="min-h-touch rounded-default bg-surface border border-border-soft text-muted px-4 py-2 hover:text-ink"
+          >
+            Revisit the lesson
+          </Link>
+        </div>
+      </article>
+    </CelebrationBurst>
   );
 }
 
