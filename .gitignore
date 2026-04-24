@@ -16,6 +16,8 @@ ENV/
 .env
 .env.local
 .env.*
+!.env.example
+!**/.env.example
 
 # Data (PDFs and Vector DB are user-generated and large)
 backend/data/pdfs/*

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Template for the Raspberry Pi kiosk launcher.
+# Copy to ~/.config/josh-tutor/kiosk.sh on the Pi and edit KIOSK_URL.
+# Wave 5A will ship the final kiosk.sh.
+set -euo pipefail
+
+KIOSK_URL="${KIOSK_URL:-http://b2studio.tail2e8f81.ts.net:5173}"
+
+# Prevent screen blanking
+xset s off
+xset -dpms
+xset s noblank
+
+# Launch Chromium in kiosk mode
+exec chromium-browser \
+  --kiosk \
+  --app="$KIOSK_URL" \
+  --disable-translate \
+  --disable-features=TranslateUI \
+  --no-first-run \
+  --disable-infobars \
+  --noerrdialogs \
+  --password-store=basic

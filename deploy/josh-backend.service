@@ -1,0 +1,16 @@
+[Unit]
+Description=Josh Tutor — FastAPI backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/Users/%i/josh-tutor
+EnvironmentFile=/Users/%i/josh-tutor/backend/.env
+ExecStart=/Users/%i/josh-tutor/backend/venv/bin/uvicorn backend.app.main:app --host 0.0.0.0 --port 8001
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

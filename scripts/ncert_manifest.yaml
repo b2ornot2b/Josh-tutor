@@ -1,0 +1,88 @@
+# NCERT Class 8 textbook manifest (CBSE) — source of truth for scripts/fetch_ncert.py
+#
+# Each entry downloads the full book PDF into
+#   backend/data/pdfs/<subject>/<slug>.pdf
+# Wave 1's PDF parser handles chapter detection from the TOC.
+#
+# Two curricula co-exist during the 2024-26 NEP 2020 transition:
+#   - "legacy"  — pre-NEP Class 8 books (still widely used 2024-25)
+#   - "nep2020" — new "Ganita Prakash", "Curiosity", "Poorvi" (staggered rollout)
+#
+# Default ingestion is legacy (complete curriculum across all six subjects).
+# Switch via: python scripts/fetch_ncert.py --curriculum nep2020
+
+base_url: https://ncert.nic.in/textbook/pdf
+
+curricula:
+  legacy:
+    math:
+      - slug: mathematics
+        title: "Mathematics (Class VIII)"
+        code: hemh1
+        chapters: 16       # chapter PDFs: hemh1<NN>.pdf, NN=01..16; full-book fallback hemh1ps.pdf
+    science:
+      - slug: science
+        title: "Science (Class VIII)"
+        code: hesc1
+        chapters: 13       # legacy table of contents had 13 chapters post-rationalisation
+    sst:
+      - slug: history
+        title: "Our Pasts III (History)"
+        code: hehs1
+        chapters: 10
+      - slug: geography
+        title: "Resources and Development (Geography)"
+        code: hess1
+        chapters: 6
+      - slug: civics
+        title: "Social and Political Life III (Civics)"
+        code: hess4
+        chapters: 10
+    english:
+      - slug: honeydew
+        title: "Honeydew"
+        code: hehd1
+        chapters: 10
+      - slug: it-so-happened
+        title: "It So Happened"
+        code: hehh1
+        chapters: 11
+    hindi:
+      - slug: vasant
+        title: "Vasant — Bhag 3"
+        code: hhvs1
+        chapters: 15
+      - slug: bharat-ki-khoj
+        title: "Bharat Ki Khoj"
+        code: hhbk1
+        chapters: 9
+      - slug: durva
+        title: "Durva — Bhag 3"
+        code: hhdv1
+        chapters: 18
+    cs:
+      # NCERT does not publish a standalone Class 8 Computer Science textbook.
+      # Placeholder: ingestion skipped unless --include-cs is set. Upstream CBSE schools
+      # commonly use CBSE's own "Computer Applications" or school-chosen vendors.
+      # TODO: cofounder to decide which CS reference to ingest.
+      []
+
+  nep2020:
+    math:
+      - slug: ganita-prakash-1
+        title: "Ganita Prakash — Textbook of Mathematics (Part I)"
+        code: hegp1
+        full_book_only: true   # only the bundled PDF is published so far
+    science:
+      - slug: curiosity
+        title: "Curiosity — Textbook of Science"
+        code: hecu1
+        full_book_only: true
+    english:
+      - slug: poorvi
+        title: "Poorvi — Textbook of English"
+        code: hepr1
+        full_book_only: true
+    sst: []      # NEP 2020 SST books for Class 8 pending (verify at fetch time)
+    hindi: []    # NEP 2020 Hindi books for Class 8 pending
+    cs: []
