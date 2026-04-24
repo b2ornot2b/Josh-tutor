@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { post } from "../services/api.js";
 import { readAloud } from "../services/voice.js";
+import DiagramBlock from "./DiagramBlock.jsx";
 import KatexBlock from "./KatexBlock.jsx";
 
 function SpeakerButton({ text, label = "Read aloud" }) {
@@ -84,6 +85,7 @@ function ExplainCard({ card }) {
       {card.math && (
         <KatexBlock expression={card.math.replace(/^\$+|\$+$/g, "")} display className="my-2" />
       )}
+      {card.svg && <DiagramBlock svg={card.svg} />}
     </article>
   );
 }
@@ -98,6 +100,7 @@ function ShowCard({ card }) {
         </h3>
         <SpeakerButton text={`${card.title}. ${card.body || ""}`} />
       </header>
+      {card.svg && <DiagramBlock svg={card.svg} />}
       <div className="whitespace-pre-wrap leading-relaxed">
         <MathEnrichedText text={card.body} />
       </div>
@@ -233,6 +236,7 @@ function ConnectCard({ card }) {
       <p className="whitespace-pre-wrap leading-relaxed">
         <MathEnrichedText text={card.body} />
       </p>
+      {card.svg && <DiagramBlock svg={card.svg} />}
     </article>
   );
 }

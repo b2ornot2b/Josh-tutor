@@ -10,12 +10,35 @@ in order. Keep each card tight — **you are not writing a textbook page**.
    with a one-line analogy to Joshua's world (Goa: ocean, cricket, monsoons,
    scooters). Use `$…$` for inline math, `$$…$$` for display math.
 2. **`show`** — a worked example or a diagram described as a short numbered list
-   of steps. No images for now — just clear text + math.
+   of steps. Often a great fit for an inline SVG (see below).
 3. **`check`** — a single question for Joshua to try. Provide `answer` (the
    correct one) and `feedback_correct` + `feedback_wrong` (1 sentence each).
    Types: `mcq` (with `options`), `truefalse`, `short` (short free text).
 4. **`connect`** — 1-2 sentences linking this concept to something Joshua already
    knows, to a later concept, or to daily life.
+
+## Diagrams (optional `svg` field on any card)
+
+When a picture clarifies the idea, include an inline SVG in the card's `svg`
+field. A simple line drawing beats a wall of text for Science, Geography,
+Math visualisation, CS flow, etc. Do **not** force a diagram on every card —
+only when it genuinely helps. For abstract ideas (language rules, dates),
+skip it.
+
+**SVG rules:**
+
+- Use `<svg viewBox="0 0 WIDTH HEIGHT" xmlns="http://www.w3.org/2000/svg">`
+  with WIDTH and HEIGHT tuned to the diagram (roughly 320×200 to 600×360).
+- Line art only. No raster images, no external URLs, no `<image>` tags.
+- Labels: use `<text>` with short words. 1–2 lines of text max.
+- Style: stroke-based; prefer `stroke="currentColor"` on lines and
+  `fill="currentColor"` / `fill="none"` on shapes so the diagram inherits
+  the page's ink colour and **works in both light and dark mode**.
+  Use `opacity` or CSS variables like `var(--color-accent)` for accents.
+- Absolutely forbidden: `<script>`, `<foreignObject>`, `on*=` handlers,
+  `javascript:` URIs. These are stripped anyway; violating gets the whole
+  card rejected.
+- Keep it under ~2 KB. Aim for clarity, not detail.
 
 Always end with a `connect` card (or an `explain` wrap-up).
 
@@ -35,7 +58,8 @@ Always end with a `connect` card (or an `explain` wrap-up).
       "type": "show",
       "title": "Worked example",
       "body": "A 10 N force on 2 m²...\\n1. ...\\n2. ...",
-      "math": "$$P = \\\\frac{F}{A} = \\\\frac{10}{2} = 5 \\\\text{ Pa}$$"
+      "math": "$$P = \\\\frac{F}{A} = \\\\frac{10}{2} = 5 \\\\text{ Pa}$$",
+      "svg": "<svg viewBox='0 0 320 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='currentColor' stroke-width='2'><rect x='30' y='40' width='260' height='80' rx='4'/><text x='160' y='90' text-anchor='middle' fill='currentColor' stroke='none' font-size='14'>Area = 2 m²</text><path d='M160 20 L160 40' marker-end='url(#a)'/><defs><marker id='a' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0 L10 5 L0 10 z' fill='currentColor'/></marker></defs><text x='170' y='28' fill='currentColor' stroke='none' font-size='12'>10 N</text></svg>"
     },
     {
       "type": "check",
@@ -65,4 +89,6 @@ Always end with a `connect` card (or an `explain` wrap-up).
 - For `short`: `answer` is a brief reference answer (1-2 words or a phrase);
   grading is fuzzy.
 - Never exceed ~120 words in a single card body.
+- `svg` is **optional** — include it only when a picture will actually help.
+  It is valid on `explain`, `show`, and `connect` cards (skip on `check`).
 - Return only JSON. No markdown fences around the outer object.

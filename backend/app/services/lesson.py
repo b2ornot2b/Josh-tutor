@@ -20,6 +20,37 @@ _PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "lesson.md"
 _CACHE_DIR = Path(settings.VECTOR_DB_PATH).parent / "lessons"
 _SAFE_ID_RE = re.compile(r"[^a-zA-Z0-9._-]")
 
+# SVG hardening — reject anything that could execute JS or phone home.
+# The frontend also runs DOMPurify; this is defence-in-depth at store time.
+_SVG_REJECT_RE = re.compile(
+    r"<\s*script\b"                 # <script>
+    r"|<\s*foreignobject\b"          # arbitrary HTML injection
+    r"|\son[a-z]+\s*="               # event handlers: onclick, onload, ...
+    r"|javascript\s*:"               # javascript: uris in attrs
+    r"|<\s*iframe\b"
+    r"|<\s*embed\b"
+    r"|<\s*object\b"
+    r"|xlink:href\s*=\s*['\"]\s*(?:javascript|data):"
+    r"|\bhref\s*=\s*['\"]\s*javascript:",
+    re.IGNORECASE,
+)
+_SVG_MAX_BYTES = 8 * 1024  # cap per card
+
+
+def _safe_svg(raw: str | None) -> str | None:
+    if not raw or not isinstance(raw, str):
+        return None
+    s = raw.strip()
+    if not s:
+        return None
+    if len(s.encode("utf-8")) > _SVG_MAX_BYTES:
+        return None
+    if "<svg" not in s.lower() or "</svg>" not in s.lower():
+        return None
+    if _SVG_REJECT_RE.search(s):
+        return None
+    return s
+
 
 def _load_prompt() -> str:
     return _PROMPT_PATH.read_text(encoding="utf-8").strip()
@@ -71,6 +102,11 @@ def _validate_cards(data: Any) -> dict:
             card["body"] = (c.get("body") or "").strip()
             if c.get("math"):
                 card["math"] = c["math"]
+        # Optional inline SVG diagram — allowed on any card type but the prompt
+        # steers the model to skip it on `check` cards.
+        svg = _safe_svg(c.get("svg"))
+        if svg:
+            card["svg"] = svg
         clean.append(card)
     if not clean:
         raise ValueError("No valid cards after cleaning")
