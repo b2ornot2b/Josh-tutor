@@ -6,10 +6,13 @@ import Lesson from "./pages/Lesson.jsx";
 import MasteryCheck from "./pages/MasteryCheck.jsx";
 import Progress from "./pages/Progress.jsx";
 import School from "./pages/School.jsx";
+import SubjectOverview from "./pages/SubjectOverview.jsx";
+import Syllabus from "./pages/Syllabus.jsx";
 import TeachBack from "./pages/TeachBack.jsx";
 
 export const routes = [
   { path: "/", Component: Home, label: "Home" },
+  { path: "/syllabus", Component: Syllabus, label: "Syllabus" },
   { path: "/diagnostic", Component: Diagnostic, label: "Check-in" },
   { path: "/lesson/:conceptId", Component: Lesson, label: "Lesson" },
   { path: "/mastery/:conceptId", Component: MasteryCheck, label: "Mastery" },
@@ -17,6 +20,6 @@ export const routes = [
   { path: "/curious", Component: Curiosity, label: "Ask anything" },
   { path: "/progress", Component: Progress, label: "Progress" },
   { path: "/school", Component: School, label: "School log" },
-  { path: "/subject/:subject", Component: ChapterMap, label: "Concept map" },
-  { path: "/subject/:subject/ch/:chapter", Component: ChapterMap, label: "Chapter map" },
+  { path: "/subject/:subject", Component: SubjectOverview, label: "Subject" },
+  { path: "/subject/:subject/ch/:chapter", Component: ChapterMap, label: "Chapter" },
 ];

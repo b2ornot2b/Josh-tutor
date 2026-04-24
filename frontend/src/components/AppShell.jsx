@@ -7,6 +7,7 @@ import ThemeToggle from "./ThemeToggle.jsx";
 
 const NAV = [
   { to: "/", label: "Home", end: true },
+  { to: "/syllabus", label: "Syllabus" },
   { to: "/school", label: "School" },
   { to: "/progress", label: "Progress" },
 ];
