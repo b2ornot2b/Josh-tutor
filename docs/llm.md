@@ -9,11 +9,18 @@ master key).
 
 | Alias | Backend | Notes |
 |---|---|---|
-| `gemma-31b` | omlx (local MLX) | default; free; ~8-bit quant on b2studio |
+| `gemma-31b` | omlx (local MLX) | free; ~8-bit quant on b2studio |
 | `qwen3-27b` | omlx (local MLX) | stronger reasoning; free; local |
-| `gemini-2.5-flash` | Google Gemini | fast + cheap, good default for cloud |
-| `gemini-2.5-flash-lite` | Google Gemini | cheapest, fastest |
-| `gemini-2.5-pro` | Google Gemini | strongest; highest cost |
+| `gemini-2.5-flash` | Google Gemini 2.5 | balanced; stable GA |
+| `gemini-2.5-flash-lite` | Google Gemini 2.5 | cheapest; fastest |
+| `gemini-2.5-pro` | Google Gemini 2.5 | strongest 2.5; higher cost |
+| `gemini-3-flash` | Google Gemini 3 (preview) | newer-gen flash; preview — may change |
+| `gemini-3-pro` | Google Gemini 3 (preview) | newer-gen pro; preview |
+| `gemini-3.1-flash-lite` | Google Gemini 3.1 (preview) | newest small/fast; preview |
+| `gemini-3.1-pro` | Google Gemini 3.1 (preview) | newest-gen pro; preview — default for cloud |
+
+Gemini-3 aliases map to the preview model IDs on Google's side. Google may
+rename them at GA — the LiteLLM aliases are stable so your code isn't affected.
 
 ## Setup
 
