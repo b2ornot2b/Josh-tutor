@@ -1,27 +1,36 @@
-# llm.yaml — access to the local omlx model server on b2studio.
-# This project uses the gemma model via omlx's OpenAI-compatible API.
+# llm.yaml — all LLM traffic goes through the LiteLLM proxy on b2studio.
+# LiteLLM fans out to local omlx (gemma/qwen) and Google Gemini, so josh-tutor
+# only ever holds ONE secret (the LiteLLM master key) regardless of provider.
 
-# ---- Primary endpoint (HTTPS over Tailscale, reachable from any tailnet device) ----
-endpoint: https://b2studio.tail2e8f81.ts.net:8001/v1
-api_key: "123qwe123"
+# ---- LiteLLM proxy ----
+# Default to loopback for b2studio-hosted backend; tailnet HTTPS for any other host.
+endpoint: http://127.0.0.1:4000/v1
 
-# Default model
-model: gemma-4-31b-it-8bit
+# Default model (alias defined in LiteLLM config.yaml on b2studio)
+model: gemma-31b
 
-# ---- Alternate endpoints for other network contexts ----
-# Use these if the default HTTPS endpoint isn't reachable from where your code runs.
+# api_key is NOT in this file. Set LLM_API_KEY in backend/.env
+# (copy from backend/.env.example). The LiteLLM master key lives on b2studio
+# under ~/Developer/3rd_party/litellm/.env and can be rotated there.
+
+# ---- Alternate endpoints ----
 endpoints:
-  tailnet_https: https://b2studio.tail2e8f81.ts.net:8001/v1  # any tailnet device
-  b2studio_local: http://127.0.0.1:8000/v1                    # running ON b2studio
-  apple_container: http://192.168.64.1:8000/v1                # inside a claude-sandbox container on b2studio
+  b2studio_local:  http://127.0.0.1:4000/v1               # backend running ON b2studio (fastest)
+  apple_container: http://192.168.64.1:4000/v1            # inside a claude-sandbox container on b2studio
+  tailnet_https:   https://b2studio.tail2e8f81.ts.net:8002/v1  # any other tailnet device
 
-# ---- Other models the same server exposes ----
+# ---- Available models (LiteLLM aliases) ----
+# Local omlx (no metered cost, on-prem):
+#   - gemma-31b                   → omlx/gemma-4-31b-it-8bit
+#   - qwen3-27b                   → omlx/Qwen3.5-27B-Claude-4.6-Opus-Distilled-MLX-4bit
+#
+# Google Gemini (metered):
+#   - gemini-2.5-pro              (strongest, highest cost)
+#   - gemini-2.5-flash            (balanced, recommended default for gemini)
+#   - gemini-2.5-flash-lite       (cheapest, fastest)
+
 alternate_models:
-  - Qwen3.5-27B-Claude-4.6-Opus-Distilled-MLX-4bit
-
-# ---- Capabilities notes ----
-# - OpenAI-compatible endpoints: /chat/completions, /completions, /models
-# - Streaming is supported (set `stream: true` in request body)
-# - The server is tailnet-only: no public internet exposure. The api_key here
-#   is local-gate, not a secret in the traditional sense — but still don't commit
-#   it to public repos.
+  - qwen3-27b
+  - gemini-2.5-pro
+  - gemini-2.5-flash
+  - gemini-2.5-flash-lite

@@ -1,123 +1,119 @@
-# Using the local LLM (gemma via omlx)
+# Using LLMs (gemma, gemini, qwen) via the LiteLLM proxy
 
-This project talks to **gemma-4-31b-it-8bit** served by the **omlx** model server on
-`b2studio` over the Tailscale network. Everything you need is in
-[`llm.yaml`](../llm.yaml) at the project root.
+Josh-tutor routes **all** model calls through the **LiteLLM proxy** running on
+b2studio. You pick a model by name — LiteLLM decides whether to call local omlx
+(gemma, qwen) or Google Gemini, and we only ever hold a single key (the LiteLLM
+master key).
 
-## Prerequisites
+## Available models
 
-- You need to be on the same Tailscale network (any of: b2studio, b2umini, b2mini,
-  b2hx, or a Tailscale client on your phone/laptop). Without Tailscale, the
-  endpoint won't resolve.
-- omlx must be running on b2studio (status at
-  <https://b2studio.tail2e8f81.ts.net/omlx>).
+| Alias | Backend | Notes |
+|---|---|---|
+| `gemma-31b` | omlx (local MLX) | default; free; ~8-bit quant on b2studio |
+| `qwen3-27b` | omlx (local MLX) | stronger reasoning; free; local |
+| `gemini-2.5-flash` | Google Gemini | fast + cheap, good default for cloud |
+| `gemini-2.5-flash-lite` | Google Gemini | cheapest, fastest |
+| `gemini-2.5-pro` | Google Gemini | strongest; highest cost |
+
+## Setup
+
+1. Copy `backend/.env.example` → `backend/.env` (gitignored automatically).
+2. Replace `sk-REPLACE_WITH_LITELLM_MASTER_KEY` with the current LiteLLM master
+   key from `~/Developer/3rd_party/litellm/.env` on b2studio.
+3. Pick the right `LLM_BASE_URL` based on where this backend runs:
+   - Running **on b2studio** (recommended): `http://127.0.0.1:4000/v1`
+   - Inside a **claude-sandbox container** on b2studio: `http://192.168.64.1:4000/v1`
+   - From **any other tailnet device**: `https://b2studio.tail2e8f81.ts.net:8002/v1`
 
 ## Quick test with `curl`
 
 ```sh
-curl -sS https://b2studio.tail2e8f81.ts.net:8001/v1/chat/completions \
+curl -sS http://127.0.0.1:4000/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer 123qwe123' \
+  -H "Authorization: Bearer $LLM_API_KEY" \
   -d '{
-    "model": "gemma-4-31b-it-8bit",
-    "messages": [{"role": "user", "content": "Explain recursion in one sentence."}],
+    "model": "gemini-2.5-flash",
+    "messages": [{"role": "user", "content": "Explain photosynthesis in one sentence."}],
     "max_tokens": 80
   }'
 ```
 
-## Python (using the `openai` package)
+Swap `gemini-2.5-flash` → `gemma-31b` and you're on local hardware, no cloud
+call at all. Same API shape either way.
+
+## Python (existing `services/llm.py` client)
+
+`backend/app/services/llm.py` already uses `openai.OpenAI(base_url=...,
+api_key=...)`. It reads base_url/key/model from `settings` (which loads from
+`.env` → `llm.yaml` → defaults). Nothing to change — just switch models:
 
 ```python
-import yaml
-from openai import OpenAI
+from backend.app.services import llm
 
-cfg = yaml.safe_load(open("llm.yaml"))
+# default (gemma-31b)
+answer = llm.chat([{"role": "user", "content": "What is 9 × 12?"}])
 
-client = OpenAI(base_url=cfg["endpoint"], api_key=cfg["api_key"])
-
-response = client.chat.completions.create(
-    model=cfg["model"],
-    messages=[{"role": "user", "content": "Explain recursion in one sentence."}],
-    max_tokens=80,
+# use Gemini for a more complex lesson plan
+plan = llm.chat(
+    [{"role": "user", "content": "Draft a 20-min lesson on photosynthesis."}],
+    model="gemini-2.5-flash",
 )
-print(response.choices[0].message.content)
-```
 
-Install: `pip install openai pyyaml`
+# use Qwen for a tough reasoning step
+reasoned = llm.chat(
+    [{"role": "user", "content": "Derive ideal gas law from first principles."}],
+    model="qwen3-27b",
+)
+```
 
 ## Python streaming
 
 ```python
-import yaml
-from openai import OpenAI
+import asyncio
+from backend.app.services import llm
 
-cfg = yaml.safe_load(open("llm.yaml"))
-client = OpenAI(base_url=cfg["endpoint"], api_key=cfg["api_key"])
+async def demo():
+    async for chunk in llm.stream_chat(
+        [{"role": "user", "content": "Count to five."}],
+        model="gemini-2.5-flash",
+    ):
+        print(chunk, end="", flush=True)
+    print()
 
-stream = client.chat.completions.create(
-    model=cfg["model"],
-    messages=[{"role": "user", "content": "Count to five."}],
-    stream=True,
-)
-for chunk in stream:
-    if chunk.choices[0].delta.content:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
+asyncio.run(demo())
 ```
 
-## Node / TypeScript (using the `openai` package)
+## Model selection guidance
 
-```ts
-import OpenAI from "openai";
-import yaml from "js-yaml";
-import fs from "fs";
-
-const cfg = yaml.load(fs.readFileSync("llm.yaml", "utf8")) as {
-  endpoint: string;
-  api_key: string;
-  model: string;
-};
-
-const client = new OpenAI({ baseURL: cfg.endpoint, apiKey: cfg.api_key });
-
-const response = await client.chat.completions.create({
-  model: cfg.model,
-  messages: [{ role: "user", content: "Explain recursion in one sentence." }],
-  max_tokens: 80,
-});
-
-console.log(response.choices[0].message.content);
-```
-
-Install: `npm i openai js-yaml`
+- **Default for lessons, explanations, quizzes:** `gemma-31b` — free, fast on
+  Mac Studio, more than enough for CBSE-8 content.
+- **When the response quality is not good enough** (math derivations, subtle
+  language, advanced reasoning): bump to `gemini-2.5-flash` first, then
+  `gemini-2.5-pro` if still lacking.
+- **Heavy reasoning without leaving the LAN:** `qwen3-27b` as a local
+  alternative to Gemini.
 
 ## Troubleshooting
 
-- **`fetch failed` / `ENOTFOUND`** — Tailscale isn't connected. Check
-  `tailscale status` on your device; make sure `b2studio` shows up.
-- **`401 Unauthorized`** — the `api_key` is wrong or missing. Confirm
-  `llm.yaml` matches the current omlx key.
-- **`404` on `/v1/chat/completions`** — you hit port `:8001` without the
-  `/v1` prefix; the endpoint in the yaml already includes it.
-- **Running inside the claude-sandbox container on b2studio** — swap
-  `endpoint` for `endpoints.apple_container` (`http://192.168.64.1:8000/v1`),
-  because the container can't resolve Tailscale hostnames. Your code can
-  auto-select with something like:
-  ```python
-  import os, socket, yaml
-  cfg = yaml.safe_load(open("llm.yaml"))
-  endpoint = cfg["endpoint"]
-  if socket.gethostname().startswith(("sandbox", "claude")):
-      endpoint = cfg["endpoints"]["apple_container"]
-  ```
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `fetch failed` / `ENOTFOUND b2studio.tail2e8f81.ts.net` | Tailscale not connected on this device | `tailscale status` — reconnect |
+| `401 Unauthorized` | `LLM_API_KEY` is wrong or empty | Re-copy from b2studio's `~/Developer/3rd_party/litellm/.env` |
+| `502 Bad Gateway` | LiteLLM proxy is down | `ssh b2studio.local 'launchctl list \| grep litellm'` — kickstart if dead |
+| 401 only on `gemini-*` models | Gemini key invalid/quota exhausted | Rotate on Google AI Studio, update b2studio's `GEMINI_API_KEY` |
+| 401 only on `gemma-31b` / `qwen3-27b` | omlx gate key mismatch inside LiteLLM config | Edit `~/Developer/3rd_party/litellm/config.yaml` on b2studio |
 
-## Switching models
+## Rotating the LiteLLM master key
 
-Edit `llm.yaml`'s `model:` field. Available right now:
+When the key needs to change, do it in one place and propagate:
 
-- `gemma-4-31b-it-8bit` (default, general-purpose)
-- `Qwen3.5-27B-Claude-4.6-Opus-Distilled-MLX-4bit` (larger, stronger reasoning)
+```sh
+# On b2studio
+NEW_KEY="sk-$(openssl rand -hex 24)"
+sed -i '' "s|^LITELLM_MASTER_KEY=.*|LITELLM_MASTER_KEY=$NEW_KEY|" \
+  ~/Developer/3rd_party/litellm/.env
+launchctl kickstart -k gui/$(id -u)/com.b2.litellm
+echo $NEW_KEY
+```
 
-The omlx admin dashboard at
-<https://b2studio.tail2e8f81.ts.net:8001/admin/dashboard>
-shows which models are loaded right now and lets you load/unload.
+Then update `backend/.env` in every project using LiteLLM.
