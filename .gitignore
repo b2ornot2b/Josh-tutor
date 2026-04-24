@@ -20,9 +20,10 @@ backend/.venv/
 !.env.example
 !**/.env.example
 
-# Data (PDFs, vector DB, student SQLite are user-generated)
+# Data (PDFs, vector DB, student SQLite, generated lessons are user-generated)
 backend/data/pdfs/*
 backend/data/chroma_db/*
+backend/data/lessons/*
 backend/data/app.db
 backend/data/app.db-journal
 backend/data/app.db-wal

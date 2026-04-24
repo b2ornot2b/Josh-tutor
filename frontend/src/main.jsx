@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
+import "katex/dist/katex.min.css";
 import "./design/tokens.css";
 import "./design/kiosk.css";
 import App from "./App.jsx";
