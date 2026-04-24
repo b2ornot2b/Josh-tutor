@@ -4,8 +4,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.config import settings
+from backend.app.routers import catalog as catalog_router
 from backend.app.routers import chat as chat_router
 from backend.app.routers import health as health_router
+from backend.app.routers import pdf as pdf_router
 
 
 @asynccontextmanager
@@ -30,3 +32,5 @@ app.add_middleware(
 
 app.include_router(health_router.router)
 app.include_router(chat_router.router, prefix="/api")
+app.include_router(pdf_router.router, prefix="/api")
+app.include_router(catalog_router.router, prefix="/api")

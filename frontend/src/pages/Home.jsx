@@ -1,36 +1,66 @@
-import { useStudent } from "../state/student";
+import { useEffect, useState } from "react";
 
-const SUBJECTS = [
-  "Math",
-  "Science",
-  "Social Studies",
-  "English",
-  "Hindi",
-  "Computer Science",
-];
+import AppShell from "../components/AppShell.jsx";
+import PlanCard from "../components/PlanCard.jsx";
+import SubjectTile from "../components/SubjectTile.jsx";
+import { get } from "../services/api.js";
+import { useStudent } from "../state/student.jsx";
 
 export default function Home() {
-  const { name } = useStudent();
+  const { name, plan } = useStudent();
+  const [subjects, setSubjects] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await get("/subjects");
+        if (!cancelled) setSubjects(data);
+      } catch (e) {
+        if (!cancelled) setError(e.message || "Could not load subjects");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-semibold tracking-tight">
-          Hello, {name}.
-        </h1>
-        <p className="text-muted">Rishi is getting ready for you.</p>
-      </header>
+    <AppShell>
+      <div className="flex flex-col gap-8">
+        <PlanCard plan={plan} studentName={name} />
 
-      <section className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {SUBJECTS.map((subject) => (
-          <div
-            key={subject}
-            className="rounded-default bg-white shadow-card p-6 min-h-touch flex items-center justify-center text-center"
-          >
-            <span className="font-medium">{subject}</span>
+        <section className="flex flex-col gap-3">
+          <h2 className="text-h2 font-semibold tracking-tight">Subjects</h2>
+          {error && (
+            <p className="text-sm text-muted">
+              Couldn't reach the backend — showing empty subjects for now.
+            </p>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(subjects ?? FALLBACK_SUBJECTS).map((s) => (
+              <SubjectTile
+                key={s.slug}
+                slug={s.slug}
+                title={s.title}
+                chapterCount={s.chapter_count ?? 0}
+                progress={0}
+                ready={(s.chapter_count ?? 0) > 0}
+              />
+            ))}
           </div>
-        ))}
-      </section>
-    </div>
+        </section>
+      </div>
+    </AppShell>
   );
 }
+
+const FALLBACK_SUBJECTS = [
+  { slug: "math", title: "Math", chapter_count: 0 },
+  { slug: "science", title: "Science", chapter_count: 0 },
+  { slug: "sst", title: "Social Studies", chapter_count: 0 },
+  { slug: "english", title: "English", chapter_count: 0 },
+  { slug: "hindi", title: "Hindi", chapter_count: 0 },
+  { slug: "cs", title: "Computer Science", chapter_count: 0 },
+];

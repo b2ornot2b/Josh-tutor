@@ -20,9 +20,13 @@ backend/.venv/
 !.env.example
 !**/.env.example
 
-# Data (PDFs and Vector DB are user-generated and large)
+# Data (PDFs, vector DB, student SQLite are user-generated)
 backend/data/pdfs/*
 backend/data/chroma_db/*
+backend/data/app.db
+backend/data/app.db-journal
+backend/data/app.db-wal
+backend/data/app.db-shm
 !backend/data/pdfs/.gitkeep
 !backend/data/chroma_db/.gitkeep
 
