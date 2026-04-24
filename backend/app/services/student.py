@@ -194,6 +194,51 @@ async def record_attempt(
         await db.commit()
 
 
+async def set_mastery(
+    student_id: int,
+    concept_id: str,
+    *,
+    score: float,
+    unlocked: bool,
+    ease: float | None = None,
+    interval_days: int | None = None,
+    due_at: str | None = None,
+) -> None:
+    """Replace (not increment) the mastery row after a mastery-check completion."""
+    score = max(0.0, min(1.0, score))
+    async with connection() as db:
+        await db.execute(
+            """
+            INSERT INTO mastery (student_id, concept_id, score, attempts, last_correct,
+                                 ease, interval_days, due_at, unlocked)
+            VALUES (?, ?, ?, 1, ?, COALESCE(?, 2.5), COALESCE(?, 0), ?, ?)
+            ON CONFLICT(student_id, concept_id) DO UPDATE SET
+                score         = excluded.score,
+                attempts      = attempts + 1,
+                last_correct  = excluded.last_correct,
+                ease          = COALESCE(?, ease),
+                interval_days = COALESCE(?, interval_days),
+                due_at        = COALESCE(?, due_at),
+                unlocked      = excluded.unlocked,
+                updated_at    = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+            """,
+            (
+                student_id,
+                concept_id,
+                score,
+                int(unlocked),
+                ease,
+                interval_days,
+                due_at,
+                int(unlocked),
+                ease,
+                interval_days,
+                due_at,
+            ),
+        )
+        await db.commit()
+
+
 async def recent_struggles(
     student_id: int, *, limit: int = 3
 ) -> list[str]:

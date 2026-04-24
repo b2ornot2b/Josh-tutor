@@ -10,6 +10,7 @@ from backend.app.routers import concept as concept_router
 from backend.app.routers import diagnostic as diagnostic_router
 from backend.app.routers import health as health_router
 from backend.app.routers import lesson as lesson_router
+from backend.app.routers import mastery as mastery_router
 from backend.app.routers import pdf as pdf_router
 from backend.app.routers import student as student_router
 
@@ -40,5 +41,6 @@ app.include_router(pdf_router.router, prefix="/api")
 app.include_router(catalog_router.router, prefix="/api")
 app.include_router(concept_router.router, prefix="/api")
 app.include_router(lesson_router.router, prefix="/api")
+app.include_router(mastery_router.router, prefix="/api")
 app.include_router(student_router.router, prefix="/api")
 app.include_router(diagnostic_router.router, prefix="/api")

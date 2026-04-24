@@ -1,0 +1,79 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
+import AppShell from "../components/AppShell.jsx";
+import ConceptNode from "../components/ConceptNode.jsx";
+import { get } from "../services/api.js";
+
+export default function ChapterMap() {
+  const { subject, chapter } = useParams();
+  const [statuses, setStatuses] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const params = new URLSearchParams();
+        if (subject) params.set("subject", subject);
+        if (chapter) params.set("chapter", chapter);
+        const data = await get(`/concept/status?${params}`);
+        if (!cancelled) setStatuses(data);
+      } catch (e) {
+        if (!cancelled) setError(e.message || "Could not load concepts");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [subject, chapter]);
+
+  const chapterTitle = statuses?.[0]?.chapter_title;
+
+  return (
+    <AppShell>
+      <div className="flex flex-col gap-6 max-w-3xl">
+        <nav className="text-sm text-muted">
+          <Link to="/" className="hover:text-ink">← Home</Link>
+        </nav>
+
+        <header className="flex flex-col gap-1">
+          <h1 className="font-semibold tracking-tight">
+            {subject ? subject[0].toUpperCase() + subject.slice(1) : "All concepts"}
+            {chapter && ` · Chapter ${chapter}`}
+          </h1>
+          {chapterTitle && (
+            <p className="text-muted">{chapterTitle}</p>
+          )}
+        </header>
+
+        {error && <p className="text-muted">{error}</p>}
+
+        {!statuses && !error && (
+          <div className="rounded-default bg-white shadow-card p-6 animate-pulse h-48" />
+        )}
+
+        {statuses && statuses.length === 0 && (
+          <div className="rounded-default bg-white shadow-card p-6">
+            <p className="mb-3">
+              No concepts decomposed for this chapter yet. Rishi needs to read
+              the chapter first.
+            </p>
+          </div>
+        )}
+
+        {statuses && statuses.length > 0 && (
+          <ol className="flex flex-col gap-4 pt-2">
+            {statuses.map((s, i) => (
+              <ConceptNode
+                key={s.concept_id}
+                status={s}
+                isLast={i === statuses.length - 1}
+              />
+            ))}
+          </ol>
+        )}
+      </div>
+    </AppShell>
+  );
+}
