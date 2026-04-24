@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from typing import Any
 
 from backend.app.services import llm
+
+log = logging.getLogger("json_llm")
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
 _OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
@@ -51,14 +54,25 @@ def ask_json(
     ]
 
     last_err: Exception | None = None
+    text = ""
     for attempt in range(retries + 1):
         try:
             text = llm.chat(
                 messages, temperature=temperature, max_tokens=max_tokens, model=model
             )
+            if not text.strip():
+                raise json.JSONDecodeError("empty response", "", 0)
             return parse_json(text)
         except json.JSONDecodeError as e:
             last_err = e
+            preview = (text or "").strip()
+            log.warning(
+                "json_llm parse fail (attempt %d, model=%s): %s | preview=%r",
+                attempt + 1,
+                llm.effective_model(model),
+                e,
+                preview[:200],
+            )
             if attempt < retries:
                 messages.append({"role": "assistant", "content": text})
                 messages.append(

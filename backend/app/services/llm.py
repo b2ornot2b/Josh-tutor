@@ -8,6 +8,40 @@ from backend.app.config import settings
 
 _TIMEOUT = httpx.Timeout(180.0, connect=30.0)
 
+# Models that burn a large share of `max_tokens` on internal reasoning and
+# need a bigger budget than a non-thinking model does. Prefix-matched.
+_THINKING_PREFIXES = (
+    "gemini-3",
+    "gemini-4",   # future-proofing
+    "o1-",
+    "o3-",
+    "gpt-5",
+)
+
+# Multiplier applied to the caller's max_tokens for thinking models. Gemini 3
+# Flash burned ~480 reasoning tokens for a small JSON answer in practice, so
+# a 6× inflation keeps structured outputs fully-rendered.
+_THINKING_BUDGET_MULT = 6
+_THINKING_MIN_TOKENS = 4000
+
+
+def _is_thinking_model(name: str) -> bool:
+    n = (name or "").lower()
+    return any(n.startswith(p) for p in _THINKING_PREFIXES)
+
+
+def _with_reasoning_budget(model: str, kwargs: dict[str, Any]) -> dict[str, Any]:
+    if not _is_thinking_model(model):
+        return kwargs
+    out = dict(kwargs)
+    mt = out.get("max_tokens")
+    if mt:
+        out["max_tokens"] = max(int(mt) * _THINKING_BUDGET_MULT, _THINKING_MIN_TOKENS)
+    else:
+        out["max_tokens"] = _THINKING_MIN_TOKENS
+    return out
+
+
 # Runtime-overridable current model. Set via set_current_model() from the
 # /api/models endpoint (which persists the choice in student preferences)
 # or from app startup (hydrated from DB). Falls back to settings.LLM_MODEL.
@@ -44,11 +78,13 @@ def _async_client() -> AsyncOpenAI:
 
 
 def chat(messages: Iterable[dict], *, model: str | None = None, **kwargs: Any) -> str:
+    m = effective_model(model)
+    adj = _with_reasoning_budget(m, kwargs)
     resp = _client().chat.completions.create(
-        model=effective_model(model),
+        model=m,
         messages=list(messages),
         stream=False,
-        **kwargs,
+        **adj,
     )
     return resp.choices[0].message.content or ""
 
@@ -56,11 +92,13 @@ def chat(messages: Iterable[dict], *, model: str | None = None, **kwargs: Any) -
 async def stream_chat(
     messages: Iterable[dict], *, model: str | None = None, **kwargs: Any
 ) -> AsyncIterator[str]:
+    m = effective_model(model)
+    adj = _with_reasoning_budget(m, kwargs)
     stream = await _async_client().chat.completions.create(
-        model=effective_model(model),
+        model=m,
         messages=list(messages),
         stream=True,
-        **kwargs,
+        **adj,
     )
     async for chunk in stream:
         if not chunk.choices:
