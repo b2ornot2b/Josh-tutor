@@ -31,7 +31,7 @@ export default function PlanCard({ plan, studentName = "Joshua" }) {
           <div className="flex flex-wrap gap-3">
             <Link
               to={`/lesson/${plan.today.new.concept_id || plan.today.new.conceptId}`}
-              className="inline-flex items-center rounded-default bg-white text-ink px-4 py-2 font-medium hover:bg-bg transition-colors"
+              className="inline-flex items-center rounded-default bg-white text-[#1C1C1A] px-4 py-2 font-medium hover:bg-white/90 transition-colors"
             >
               Start today's lesson
             </Link>

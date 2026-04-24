@@ -86,14 +86,15 @@ Rules:
 """
 
 
-# Seeds to diversify parallel generations so we don't get 6 near-duplicates.
+# Orthogonal probing angles — each targets a distinct aspect of the concept,
+# so six parallel calls cover six different kinds of mastery.
 _ANGLES = [
-    "Test the core definition.",
-    "Give a real-world example they should recognise.",
-    "Present a counterexample / edge case.",
-    "Compare or contrast with a related idea from this chapter.",
-    "Ask about why this matters, or a practical use.",
-    "Pose a tricky 'what if' scenario.",
+    "DEFINE: directly test the literal definition (recall).",
+    "IDENTIFY: give a scenario that clearly IS an example of this concept.",
+    "REJECT: give a scenario that clearly is NOT an example of this concept.",
+    "COMPARE: contrast this concept against a related-but-different idea from the same chapter.",
+    "EXPLAIN-WHY: ask for the reason or mechanism behind this concept.",
+    "QUANTIFY: require a numerical, unit-based, or boundary judgement (skip if the concept has no quantitative aspect — in that case, ask about a real-world application instead).",
 ]
 
 
@@ -107,15 +108,15 @@ async def _generate_one(
 ) -> dict[str, Any] | None:
     prior = "\n".join(f"- {t}" for t in prior_titles) or "(none yet)"
     user = (
-        f"Concept: {row.title}\n"
+        "## Angle (you MUST follow this — pick a question that only fits this angle)\n"
+        f"{angle}\n\n"
+        f"## Concept\n{row.title}\n"
         f"Summary: {row.summary or '(n/a)'}\n"
         f"Chapter: {row.chapter}"
         + (f" — {row.chapter_title}" if row.chapter_title else "")
-        + f"\n\nDifficulty: {difficulty}\n"
-        + f"Angle: {angle}\n"
-        + f"Preferred kind: {kind_hint}\n"
-        + f"\nQuestions already written (do not repeat):\n{prior}\n"
-        "\nWrite one question now. JSON only."
+        + f"\n\n## Constraints\n- Difficulty: {difficulty}\n- Preferred kind: {kind_hint}\n\n"
+        + f"## Questions already written (avoid overlap in meaning, not just wording)\n{prior}\n\n"
+        "Write one question now. JSON only."
     )
     try:
         raw = await asyncio.to_thread(
@@ -184,20 +185,56 @@ async def _generate_batch(
     ]
     raw_results = await asyncio.gather(*tasks)
 
-    # Dedupe by normalised question prefix.
-    seen: set[str] = set()
-    clean: list[dict[str, Any]] = []
-    for q in raw_results:
-        if not q:
-            continue
-        key = " ".join(q["question"].lower().split())[:60]
-        if key in seen:
-            continue
-        seen.add(key)
-        clean.append(q)
+    # Semantic dedupe: two questions are "similar" if their sentence-transformer
+    # embeddings have cosine similarity ≥ SIM_THRESHOLD. Prefix-matching misses
+    # paraphrases like:
+    #   "If a farmer grows five types of vegetables in one field, is it a crop?"
+    #   "A field has various wild bushes — does this meet the crop definition?"
+    # 0.72 is tight enough to catch "same intent, different surface words" while
+    # still allowing legitimately different prompts that share terminology.
+    SIM_THRESHOLD = 0.72
+    candidates = [q for q in raw_results if q]
 
-    # Backfill if some slots failed or duplicated.
-    while len(clean) < n:
+    def _combine_texts(qs: list[dict]) -> list[str]:
+        # Embed question + expected answer together. Two questions that expect
+        # the same answer (even if worded differently) should cluster close —
+        # e.g. "What is it called?" and "What specific term describes this?"
+        # both expecting "crop" will be marked as duplicates.
+        out = []
+        for q in qs:
+            parts = [q["question"]]
+            if q.get("answer"):
+                parts.append(f"ans:{q['answer']}")
+            if q.get("options"):
+                parts.append(" | ".join(q["options"]))
+            out.append(" || ".join(parts))
+        return out
+
+    def _dedupe_semantic(qs: list[dict]) -> list[dict]:
+        if len(qs) <= 1:
+            return qs
+        import numpy as np
+
+        vecs = rag.embed(_combine_texts(qs))
+        vecs = vecs / (np.linalg.norm(vecs, axis=1, keepdims=True) + 1e-9)
+        kept: list[dict] = []
+        kept_vecs: list = []
+        for q, v in zip(qs, vecs, strict=False):
+            if kept_vecs:
+                sims = np.dot(np.vstack(kept_vecs), v)
+                if float(sims.max()) >= SIM_THRESHOLD:
+                    continue
+            kept.append(q)
+            kept_vecs.append(v)
+        return kept
+
+    clean = _dedupe_semantic(candidates)
+
+    # Backfill sequentially with an explicit "do not repeat these" list.
+    max_attempts = n * 3
+    attempts = 0
+    while len(clean) < n and attempts < max_attempts:
+        attempts += 1
         prior_titles = [c["question"] for c in clean]
         backfill = await _generate_one(
             system,
@@ -208,12 +245,12 @@ async def _generate_batch(
             prior_titles=prior_titles,
         )
         if not backfill:
-            break
-        key = " ".join(backfill["question"].lower().split())[:60]
-        if key in seen:
-            break  # avoid infinite loop
-        seen.add(key)
-        clean.append(backfill)
+            continue
+        # Semantic check against kept set — skip if too close, try again.
+        merged = _dedupe_semantic(clean + [backfill])
+        if len(merged) <= len(clean):
+            continue  # backfill was too similar; try another angle
+        clean = merged
 
     if not clean:
         raise ValueError("LLM returned no usable questions")

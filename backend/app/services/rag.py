@@ -46,6 +46,15 @@ def _get_embedder():
     return _embedder
 
 
+def embed(texts: list[str]):
+    """Public wrapper so other services can reuse the loaded sentence-transformer.
+
+    Returns a numpy array of shape (len(texts), dim). Lazy-loads the model.
+    """
+    model = _get_embedder()
+    return model.encode(list(texts), show_progress_bar=False)
+
+
 def _collection_name(subject: str) -> str:
     slug = subject.lower().replace(" ", "-")
     return f"subj-{slug}"
