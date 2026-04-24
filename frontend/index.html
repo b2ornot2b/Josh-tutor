@@ -6,8 +6,28 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#FAFAF7" />
+    <meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12141A" media="(prefers-color-scheme: dark)" />
     <title>Josh Tutor — Rishi</title>
+    <script>
+      // Apply theme before first paint so we don't flash the wrong palette.
+      (function () {
+        try {
+          var t = localStorage.getItem("jt_theme_v1") || "auto";
+          if (t !== "light" && t !== "dark" && t !== "auto") t = "auto";
+          var resolved = t;
+          if (t === "auto") {
+            resolved = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.setAttribute("data-theme", resolved);
+          document.documentElement.style.colorScheme = resolved;
+        } catch (e) {
+          /* fall back to CSS default (light) */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -94,7 +94,7 @@ export default function Lesson() {
 
         {/* Top progress strip */}
         {total > 0 && currentIdx >= 0 && (
-          <div className="rounded-default bg-white shadow-card px-4 py-3 flex items-center gap-3 flex-wrap">
+          <div className="rounded-default bg-surface shadow-card px-4 py-3 flex items-center gap-3 flex-wrap">
             <span className="text-xs uppercase tracking-wide text-muted">
               Concept {currentIdx + 1} of {total}
             </span>
@@ -149,7 +149,7 @@ export default function Lesson() {
         </header>
 
         {error && (
-          <div className="rounded-default bg-white shadow-card p-5 text-muted">
+          <div className="rounded-default bg-surface shadow-card p-5 text-muted">
             Couldn't generate this lesson yet: <em>{error}</em>
           </div>
         )}
@@ -230,14 +230,14 @@ function FinishCard({
           next.unlocked ? (
             <Link
               to={`/lesson/${next.concept_id}`}
-              className="min-h-touch inline-flex items-center rounded-default bg-white border border-accent/40 text-accent px-4 py-2 hover:bg-accent/5"
+              className="min-h-touch inline-flex items-center rounded-default bg-surface border border-accent/40 text-accent px-4 py-2 hover:bg-accent/5"
             >
               Next concept: {next.title} →
             </Link>
           ) : (
             <span
               title={`Locked — pass the mastery check on "${lessonTitle}" first`}
-              className="min-h-touch inline-flex items-center rounded-default bg-white border border-muted/20 text-muted px-4 py-2 cursor-not-allowed"
+              className="min-h-touch inline-flex items-center rounded-default bg-surface border border-border-soft text-muted px-4 py-2 cursor-not-allowed"
             >
               🔒 Next concept: {next.title}
             </span>
@@ -245,7 +245,7 @@ function FinishCard({
         ) : nextIsLast ? (
           <Link
             to={`/subject/${subject}/ch/${chapter}`}
-            className="min-h-touch inline-flex items-center rounded-default bg-white border border-accent/40 text-accent px-4 py-2 hover:bg-accent/5"
+            className="min-h-touch inline-flex items-center rounded-default bg-surface border border-accent/40 text-accent px-4 py-2 hover:bg-accent/5"
           >
             Back to chapter map →
           </Link>

@@ -42,7 +42,7 @@ export default function SchoolLogPrompt() {
     return (
       <Link
         to="/school"
-        className="flex items-center gap-3 rounded-default bg-white shadow-card p-4 hover:shadow-md transition-shadow"
+        className="flex items-center gap-3 rounded-default bg-surface shadow-card p-4 hover:shadow-md transition-shadow"
       >
         <span className="text-xl" aria-hidden>📓</span>
         <div className="flex-1 flex flex-col">

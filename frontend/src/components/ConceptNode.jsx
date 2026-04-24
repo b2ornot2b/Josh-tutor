@@ -4,7 +4,7 @@ function dotColour(status) {
   if (status.mastered) return "bg-accent";
   if (!status.unlocked) return "bg-muted/40";
   if (status.attempts > 0) return "bg-highlight";
-  return "bg-white border border-accent";
+  return "bg-surface border border-accent";
 }
 
 export default function ConceptNode({ status, isLast = false }) {

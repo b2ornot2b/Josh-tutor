@@ -73,7 +73,7 @@ function MathEnrichedText({ text }) {
 
 function ExplainCard({ card }) {
   return (
-    <article className="rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-3">
+    <article className="rounded-default bg-surface shadow-card p-5 md:p-6 flex flex-col gap-3">
       <header className="flex items-start gap-3 justify-between">
         <h3 className="font-semibold">{card.title}</h3>
         <SpeakerButton text={`${card.title}. ${card.body || ""}`} />
@@ -90,7 +90,7 @@ function ExplainCard({ card }) {
 
 function ShowCard({ card }) {
   return (
-    <article className="rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-3 border-l-4 border-accent/60">
+    <article className="rounded-default bg-surface shadow-card p-5 md:p-6 flex flex-col gap-3 border-l-4 border-accent/60">
       <header className="flex items-start gap-3 justify-between">
         <h3 className="font-semibold flex items-center gap-2">
           <span aria-hidden>📐</span>
@@ -175,8 +175,8 @@ function CheckCard({ card, onAnswered }) {
               className={[
                 "min-h-touch text-left rounded-default border px-4 py-2 transition-colors",
                 selected === opt
-                  ? "border-accent bg-white"
-                  : "border-transparent bg-white hover:border-accent/40",
+                  ? "border-accent bg-surface"
+                  : "border-transparent bg-surface hover:border-accent/40",
                 result && opt === card.answer ? "ring-2 ring-accent" : "",
               ].join(" ")}
             >
@@ -187,7 +187,7 @@ function CheckCard({ card, onAnswered }) {
       )}
       {card.kind === "short" && (
         <input
-          className="min-h-touch rounded-default border border-muted/30 bg-white px-4 py-2"
+          className="min-h-touch rounded-default border border-border-soft bg-surface px-4 py-2"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type your answer..."
@@ -210,7 +210,7 @@ function CheckCard({ card, onAnswered }) {
         <p
           className={[
             "rounded-default px-4 py-3",
-            result.correct ? "bg-accent/10" : "bg-white border border-muted/30",
+            result.correct ? "bg-accent/10" : "bg-surface border border-border-soft",
           ].join(" ")}
         >
           <strong>{result.correct ? "✓" : "Not quite."}</strong> {result.feedback}
@@ -249,7 +249,7 @@ export default function LessonCard({ card, onAnswered }) {
       return <ConnectCard card={card} />;
     default:
       return (
-        <article className="rounded-default bg-white shadow-card p-5">
+        <article className="rounded-default bg-surface shadow-card p-5">
           <pre className="text-xs text-muted">{JSON.stringify(card, null, 2)}</pre>
         </article>
       );

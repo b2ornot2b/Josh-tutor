@@ -48,7 +48,7 @@ function StatusPill({ status, count }) {
 
 function LogRow({ log, onDelete }) {
   return (
-    <li className="rounded-default bg-white shadow-card p-4 flex flex-col gap-2">
+    <li className="rounded-default bg-surface shadow-card p-4 flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <span className="text-sm font-medium">{log.log_date}</span>
@@ -180,7 +180,7 @@ export default function School() {
         </header>
 
         {/* Entry form */}
-        <article className="rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-4">
+        <article className="rounded-default bg-surface shadow-card p-5 md:p-6 flex flex-col gap-4">
           <div className="flex flex-wrap gap-3 items-center">
             <label className="text-sm text-muted">
               Date:
@@ -189,7 +189,7 @@ export default function School() {
                 value={date}
                 max={todayIso()}
                 onChange={(e) => setDate(e.target.value)}
-                className="ml-2 min-h-touch rounded-default border border-muted/30 bg-white px-2"
+                className="ml-2 min-h-touch rounded-default border border-border-soft bg-surface px-2"
               />
             </label>
           </div>
@@ -204,7 +204,7 @@ export default function School() {
                   "min-h-touch rounded-default px-3 py-1 text-sm border transition-colors",
                   subject === s.slug
                     ? "bg-accent text-white border-accent"
-                    : "bg-white text-ink border-muted/20 hover:border-accent/40",
+                    : "bg-surface text-ink border-border-soft hover:border-accent/40",
                 ].join(" ")}
               >
                 {s.label}
@@ -217,14 +217,14 @@ export default function School() {
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="Topic — e.g. Chapter 2, Linear Equations"
-            className="min-h-touch rounded-default border border-muted/30 bg-white px-3"
+            className="min-h-touch rounded-default border border-border-soft bg-surface px-3"
           />
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={`What did the teacher cover? Any homework? Anything that didn't click?\ne.g. "We finished the force chapter. Teacher showed a demo with a nail and a board — understood pressure. Homework: Q1–5 page 47."`}
             rows={5}
-            className="rounded-default border border-muted/30 bg-white px-3 py-2 leading-relaxed resize-y"
+            className="rounded-default border border-border-soft bg-surface px-3 py-2 leading-relaxed resize-y"
           />
 
           {error && <p className="text-sm text-highlight">{error}</p>}
@@ -248,7 +248,7 @@ export default function School() {
         <section className="flex flex-col gap-2">
           <h2 className="text-h2 font-semibold tracking-tight">Recent</h2>
           {logs == null ? (
-            <div className="rounded-default bg-white/60 shadow-card p-6 animate-pulse h-24" />
+            <div className="rounded-default bg-surface/60 shadow-card p-6 animate-pulse h-24" />
           ) : logs.length === 0 ? (
             <p className="text-muted">No logs yet. Start with today.</p>
           ) : (

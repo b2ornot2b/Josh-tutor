@@ -5,7 +5,7 @@ export default function SubjectTile({ slug, title, chapterCount = 0, progress = 
   const body = (
     <div
       className={[
-        "rounded-default bg-white shadow-card p-5 md:p-6 min-h-touch flex flex-col gap-3",
+        "rounded-default bg-surface shadow-card p-5 md:p-6 min-h-touch flex flex-col gap-3",
         ready ? "hover:shadow-md transition-shadow" : "opacity-60",
       ].join(" ")}
     >

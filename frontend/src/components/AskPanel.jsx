@@ -63,7 +63,7 @@ export default function AskPanel({ subject, chapter, concept, title = "Ask Rishi
   useEffect(() => () => cancelRef.current && cancelRef.current(), []);
 
   return (
-    <aside className="rounded-default bg-white shadow-card p-4 md:p-5 flex flex-col gap-3 h-full min-h-[24rem] lg:min-h-[32rem]">
+    <aside className="rounded-default bg-surface shadow-card p-4 md:p-5 flex flex-col gap-3 h-full min-h-[24rem] lg:min-h-[32rem]">
       <header className="flex items-center justify-between">
         <h3 className="font-semibold">{title}</h3>
         {subject && (
@@ -106,7 +106,7 @@ export default function AskPanel({ subject, chapter, concept, title = "Ask Rishi
           onKeyDown={onKey}
           placeholder="Type or hold the mic"
           disabled={pending}
-          className="flex-1 min-h-touch rounded-default border border-muted/30 px-3"
+          className="flex-1 min-h-touch rounded-default border border-border-soft px-3"
         />
         <button
           type="button"

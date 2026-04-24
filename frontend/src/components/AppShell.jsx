@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import { useStudent } from "../state/student.jsx";
 import ModelPicker from "./ModelPicker.jsx";
 import StreakBadge from "./StreakBadge.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 const NAV = [
   { to: "/", label: "Home", end: true },
@@ -41,6 +42,7 @@ export default function AppShell({ children }) {
         </nav>
 
         <div className="flex items-center gap-2 md:gap-3">
+          <ThemeToggle />
           <ModelPicker />
           <span className="text-sm text-muted hidden lg:inline">Hi, {name}</span>
           <StreakBadge days={streak} />

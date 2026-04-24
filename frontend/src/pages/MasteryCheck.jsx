@@ -27,7 +27,7 @@ function Question({ question, value, onChange, onNext, isLast }) {
                 "min-h-touch text-left rounded-default border px-4 py-3 transition-colors",
                 value === opt
                   ? "border-accent bg-accent/5"
-                  : "border-muted/20 bg-white hover:border-accent/40",
+                  : "border-border-soft bg-surface hover:border-accent/40",
               ].join(" ")}
             >
               {opt}
@@ -42,7 +42,7 @@ function Question({ question, value, onChange, onNext, isLast }) {
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && canAdvance && onNext()}
           placeholder="Type your answer…"
-          className="min-h-touch rounded-default border border-muted/30 bg-white px-4"
+          className="min-h-touch rounded-default border border-border-soft bg-surface px-4"
         />
       )}
 
@@ -68,7 +68,7 @@ function ResultPanel({ result, conceptId }) {
   const pct = Math.round(result.score * 100);
   const navigate = useNavigate();
   return (
-    <article className="flex flex-col gap-4 rounded-default bg-white shadow-card p-6">
+    <article className="flex flex-col gap-4 rounded-default bg-surface shadow-card p-6">
       <h2 className="font-semibold tracking-tight">
         {result.mastered ? "Mastered! 🔥" : "Good try — not quite yet."}
       </h2>
@@ -113,7 +113,7 @@ function ResultPanel({ result, conceptId }) {
         </button>
         <Link
           to={`/lesson/${conceptId}`}
-          className="min-h-touch rounded-default bg-white border border-accent text-accent px-4 py-2"
+          className="min-h-touch rounded-default bg-surface border border-accent text-accent px-4 py-2"
         >
           Revisit the lesson
         </Link>
@@ -204,7 +204,7 @@ export default function MasteryCheck() {
         </header>
 
         {error && (
-          <p className="rounded-default bg-white shadow-card p-5 text-muted">
+          <p className="rounded-default bg-surface shadow-card p-5 text-muted">
             {error}
           </p>
         )}
@@ -221,7 +221,7 @@ export default function MasteryCheck() {
         )}
 
         {!result && questions && current && !submitting && (
-          <article className="rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-4">
+          <article className="rounded-default bg-surface shadow-card p-5 md:p-6 flex flex-col gap-4">
             <div className="text-xs text-muted flex justify-between">
               <span>
                 Question {idx + 1} of {total}

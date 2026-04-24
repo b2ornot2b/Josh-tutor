@@ -86,7 +86,7 @@ export default function LoadingCarousel({
   return (
     <section
       className={[
-        "rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-4",
+        "rounded-default bg-surface shadow-card p-5 md:p-6 flex flex-col gap-4",
         minHeight,
       ].join(" ")}
     >

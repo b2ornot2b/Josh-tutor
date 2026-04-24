@@ -69,7 +69,7 @@ export default function ModelPicker() {
           "min-h-touch inline-flex items-center gap-1.5 rounded-default px-3 py-1.5 text-sm border transition-colors",
           open
             ? "bg-accent/10 text-accent border-accent/40"
-            : "bg-white text-ink border-muted/20 hover:border-accent/40",
+            : "bg-surface text-ink border-border-soft hover:border-accent/40",
           busy ? "opacity-60 cursor-wait" : "",
         ].join(" ")}
       >
@@ -81,9 +81,9 @@ export default function ModelPicker() {
       {open && state.available.length > 0 && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-64 rounded-default bg-white shadow-card border border-muted/10 overflow-hidden z-10"
+          className="absolute right-0 mt-2 w-64 rounded-default bg-surface shadow-card border border-border-soft overflow-hidden z-10"
         >
-          <div className="px-3 py-2 text-xs text-muted border-b border-muted/10">
+          <div className="px-3 py-2 text-xs text-muted border-b border-border-soft">
             Rishi's AI model
           </div>
           <ul>

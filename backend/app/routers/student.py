@@ -131,3 +131,29 @@ async def mark_active(identity: dict = Depends(current_identity)) -> dict:
         "longest_days": s.longest_days,
         "last_day": s.last_day,
     }
+
+
+class PreferencesRequest(BaseModel):
+    prefs: dict
+
+
+class PreferencesResponse(BaseModel):
+    prefs: dict
+
+
+@router.get("/preferences", response_model=PreferencesResponse)
+async def get_preferences(identity: dict = Depends(current_identity)) -> PreferencesResponse:
+    sid = identity.get("student_id") or student.DEFAULT_STUDENT_ID
+    s = await student.get_student(sid)
+    return PreferencesResponse(prefs=(s.preferences if s else {}) or {})
+
+
+@router.put("/preferences", response_model=PreferencesResponse)
+async def set_preferences(
+    req: PreferencesRequest, identity: dict = Depends(current_identity)
+) -> PreferencesResponse:
+    """Merge the given keys into the student's preferences JSON."""
+    sid = identity.get("student_id") or student.DEFAULT_STUDENT_ID
+    await student.update_preferences(sid, req.prefs, merge=True)
+    s = await student.get_student(sid)
+    return PreferencesResponse(prefs=(s.preferences if s else {}) or {})

@@ -55,7 +55,7 @@ export default function ChapterMap() {
         )}
 
         {statuses && statuses.length === 0 && (
-          <div className="rounded-default bg-white shadow-card p-6">
+          <div className="rounded-default bg-surface shadow-card p-6">
             <p className="mb-3">
               No concepts decomposed for this chapter yet. Rishi needs to read
               the chapter first.

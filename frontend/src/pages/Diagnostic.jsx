@@ -67,7 +67,7 @@ export default function Diagnostic() {
         </header>
 
         {error && (
-          <p className="rounded-default bg-white shadow-card p-5 text-muted">
+          <p className="rounded-default bg-surface shadow-card p-5 text-muted">
             {error}
           </p>
         )}
@@ -77,7 +77,7 @@ export default function Diagnostic() {
         )}
 
         {questions && questions.length === 0 && (
-          <div className="rounded-default bg-white shadow-card p-6">
+          <div className="rounded-default bg-surface shadow-card p-6">
             <p>
               No chapters ingested yet. Once textbook PDFs are in place Rishi
               can run the check-in.
@@ -92,7 +92,7 @@ export default function Diagnostic() {
         )}
 
         {q && !done && (
-          <article className="rounded-default bg-white shadow-card p-5 md:p-6 flex flex-col gap-4">
+          <article className="rounded-default bg-surface shadow-card p-5 md:p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between text-xs text-muted">
               <span>
                 Question {idx + 1} of {questions.length}
@@ -118,7 +118,7 @@ export default function Diagnostic() {
                       "min-h-touch text-left rounded-default border px-4 py-2 transition-colors",
                       ownChoice
                         ? "border-accent bg-accent/5"
-                        : "border-muted/20 bg-white hover:border-accent/40",
+                        : "border-border-soft bg-surface hover:border-accent/40",
                       isCorrect ? "ring-2 ring-accent" : "",
                     ].join(" ")}
                   >
@@ -151,7 +151,7 @@ export default function Diagnostic() {
         )}
 
         {done && (
-          <div className="rounded-default bg-white shadow-card p-6 flex flex-col gap-3">
+          <div className="rounded-default bg-surface shadow-card p-6 flex flex-col gap-3">
             <h2 className="font-semibold">Nice work, Joshua.</h2>
             <p>
               You got{" "}

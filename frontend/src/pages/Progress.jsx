@@ -8,7 +8,7 @@ function SubjectRow({ s }) {
   const pct = Math.round((s.mastery_pct || 0) * 100);
   const hasContent = s.total_concepts > 0;
   return (
-    <article className="rounded-default bg-white shadow-card p-4 md:p-5 flex flex-col gap-2">
+    <article className="rounded-default bg-surface shadow-card p-4 md:p-5 flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-4">
         <div className="flex items-baseline gap-3">
           <h3 className="font-semibold">{s.title}</h3>
